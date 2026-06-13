@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مغامرة بطل الطهارة والصلاة التفاعلية للأطفال</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for beautiful Arabic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href='data:application/json,{"name":"مغامرة بطل الطهارة والصلاة","short_name":"بطل الطهارة","start_url":".","display":"standalone","background_color":"#E0F2FE","theme_color":"#38BDF8","orientation":"portrait","icons":[{"src":"https://placehold.co/192x192/38bdf8/ffffff?text=%D8%B5%D9%84%D8%A7%D8%A9","sizes":"192x192","type":"image/png"}]}' />
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overscroll-behavior: none;
+        }
+        /* Floating animations for decorative clouds */
+        @keyframes floatCloud {
+            0% { transform: translateX(-10px) translateY(0px); }
+            50% { transform: translateX(10px) translateY(-5px); }
+            100% { transform: translateX(-10px) translateY(0px); }
+        }
+        .cloud-bg {
+            animation: floatCloud 8s ease-in-out infinite;
+        }
+        /* Pulse for unlocked elements */
+        @keyframes pulseHappy {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .happy-pulse {
+            animation: pulseHappy 2s infinite;
+        }
+        /* Flash animation for screenshots */
+        @keyframes cameraFlash {
+            0%, 100% { opacity: 0.4; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .camera-flash {
+            animation: cameraFlash 1.5s infinite;
+        }
+        /* Locked level styling */
+        .locked-level {
+            filter: grayscale(0.8) opacity(0.75);
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-100 to-sky-200 min-h-screen flex flex-col items-center justify-between overflow-x-hidden pb-6">
+
+<div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute top-10 left-5 w-24 h-12 bg-white rounded-full opacity-60 cloud-bg"></div>
+    <div class="absolute top-24 right-8 w-32 h-16 bg-white rounded-full opacity-50 cloud-bg" style="animation-delay: -3s;"></div>
+    <div class="absolute top-1/3 left-10 w-28 h-14 bg-white rounded-full opacity-40 cloud-bg" style="animation-delay: -6s;"></div>
+</div>
+
+<!-- Header / Navigation Bar -->
+<header class="w-full max-w-md bg-white/95 backdrop-blur-md sticky top-0 z-30 px-4 py-3 shadow-md rounded-b-3xl flex items-center justify-between border-b-4 border-sky-400">
+    <div class="flex items-center gap-2">
+        <button id="pwa-install-btn" class="hidden bg-yellow-400 hover:bg-yellow-500 text-sky-900 text-[11px] font-black px-3 py-1.5 rounded-full shadow-lg transition duration-200 flex items-center gap-1">
+            <span>📲 تثبيت اللعبة</span>
+        </button>
+        <button id="mute-sound-btn" class="bg-sky-100 hover:bg-sky-200 p-2 rounded-full transition duration-150">
+            <span id="sound-icon" class="text-base">🔊</span>
+        </button>
+    </div>
+    
+    <!-- Stars and Score Counter -->
+    <div class="flex items-center gap-2 bg-yellow-100 px-3 py-1 rounded-full border border-yellow-300">
+        <span class="text-lg">⭐</span>
+        <span id="stars-score" class="font-black text-yellow-700 text-base">0</span>
+    </div>
+</header>
+
+<!-- Main Game Content -->
+<main class="w-full max-w-md px-4 py-4 flex-grow flex flex-col justify-start z-10 relative">
+    
+    <!-- Educational Mascot Speech bubble -->
+    <div id="mascot-card" class="hidden bg-white rounded-3xl p-4 shadow-xl mb-5 border-b-4 border-emerald-400 flex items-center gap-4 relative overflow-hidden transition-all duration-300">
+        <div id="mascot-avatar-container" class="w-20 h-20 bg-emerald-100 rounded-2xl flex-shrink-0 flex items-center justify-center border-2 border-emerald-300 cursor-pointer hover:scale-105 active:scale-95 transition-all duration-150" onclick="triggerMascotGiggle()">
+            <!-- SVG child avatar loaded dynamically -->
+        </div>
+        <div class="flex-grow">
+            <h3 class="text-emerald-700 font-extrabold text-xs">مُرْشِدُكَ الذَّكِيُّ <span id="mascot-avatar-name" class="text-sky-600">بَاسِل</span>:</h3>
+            <p id="mascot-speech" class="text-slate-700 text-xs font-semibold leading-relaxed mt-1">
+                جَاهِزٌ لِتَعَلُّمِ كَيْفِيَّةِ الوُضُوءِ وَالتَّيَمُّمِ وَالصَّلَاةِ بِطَرِيقَةٍ مُمْتِعَة؟
+            </p>
+        </div>
+    </div>
+
+    <!-- Onboarding: Enter Name and Choose Avatar -->
+    <div id="onboarding-view" class="bg-white rounded-3xl p-6 shadow-xl border-t-4 border-sky-400 space-y-6 text-center">
+        <div>
+            <h1 class="text-2xl font-black text-sky-800 tracking-wide">أَهْلًا بِكَ يَا بَطَلُ! 😍</h1>
+            <p class="text-xs text-sky-600 font-bold mt-1">اكْتُبِ اسْمَكَ لِتَبْدَأَ رِحْلَةَ التَّعَلُّمِ وَالْفَوْزِ بِالْجَائِزَةِ!</p>
+        </div>
+
+        <div class="space-y-3">
+            <label class="block text-slate-600 text-xs font-bold text-right pr-2">📝 اسْمُ الْبَطَلِ الرَّائِعِ:</label>
+            <input type="text" id="user-name-input" placeholder="مثال: أحمد، سارة..." class="w-full bg-slate-50 border-2 border-slate-200 focus:border-sky-400 rounded-2xl p-3 text-center text-sm font-black text-slate-800 outline-none transition duration-150">
+        </div>
+
+        <button onclick="submitOnboarding()" class="w-full bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-600 transition text-sm">
+            🚀 انْطَلِقْ لِلْمُغَامَرَةِ!
+        </button>
+    </div>
+
+    <!-- Levels Map (Dashboard View) -->
+    <div id="dashboard-view" class="hidden space-y-4">
+        <div class="text-center mb-4">
+            <h1 class="text-xl font-black text-sky-800 tracking-wide">خَرِيطَةُ الْمُسْتَوَيَاتِ التَّعْلِيمِيَّةِ 🗺️</h1>
+            <p class="text-xs text-sky-600 font-bold mt-1">يَا <span id="player-greeting-name" class="text-emerald-600 font-black">البطل</span>، اجْتَزِ الْمُسْتَوَيَاتِ بِالتَّرْتِيبِ لِتَرْبَحَ الْجَائِزَةَ!</p>
+        </div>
+
+        <!-- Level 1: Wudu (Always unlocked first) -->
+        <div id="level-card-1" class="w-full bg-gradient-to-r from-sky-400 to-sky-500 text-white rounded-3xl p-4 shadow-lg border-b-4 border-sky-600 text-right flex items-center justify-between group transition duration-200 cursor-pointer" onclick="clickLevel(1)">
+            <div class="flex-grow pr-2">
+                <span class="bg-sky-200 text-sky-800 text-[10px] font-black px-2.5 py-1 rounded-full">الْمُسْتَوَى الْأَوَّلُ</span>
+                <h2 class="text-lg font-extrabold mt-1">مُغَامَرَةُ الْوُضُوءِ 💦</h2>
+                <p class="text-[11px] opacity-90 font-medium mt-1">تَعَلَّمْ خُطُوَاتِ الْوُضُوءِ الصَّحِيحَةِ ثُمَّ رَتِّبْهَا</p>
+            </div>
+            <span class="text-3xl" id="level-status-1">🟢</span>
+        </div>
+
+        <!-- Level 2: Tayammum -->
+        <div id="level-card-2" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 text-white rounded-3xl p-4 shadow-lg border-b-4 border-amber-600 text-right flex items-center justify-between group transition duration-200 cursor-pointer locked-level" onclick="clickLevel(2)">
+            <div class="flex-grow pr-2">
+                <span class="bg-amber-200 text-amber-800 text-[10px] font-black px-2.5 py-1 rounded-full" id="level-badge-2">🔒 مُغْلَقٌ</span>
+                <h2 class="text-lg font-extrabold mt-1">مُغَامَرَةُ التَّيَمُّمِ 🪵</h2>
+                <p class="text-[11px] opacity-90 font-medium mt-1">كَيْفَ نَتَيَمَّمُ بِالتُّرَابِ الطَّاهِرِ؟</p>
+            </div>
+            <span class="text-3xl" id="level-status-2">🔒</span>
+        </div>
+
+        <!-- Level 3: Salah (The Most Important Level) -->
+        <div id="level-card-3" class="w-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-white rounded-3xl p-4 shadow-lg border-b-4 border-emerald-600 text-right flex items-center justify-between group transition duration-200 cursor-pointer locked-level" onclick="clickLevel(3)">
+            <div class="flex-grow pr-2">
+                <span class="bg-emerald-200 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full" id="level-badge-3">🔒 مُغْلَقٌ</span>
+                <h2 class="text-lg font-extrabold mt-1">مُغَامَرَةُ الصَّلَاةِ 🕌</h2>
+                <p class="text-[11px] opacity-90 font-medium mt-1">تَعَلَّمْ خُطُوَاتِ الصَّلَاةِ مِنَ التَّكْبِيرِ إِلَى التَّسْلِيمِ</p>
+            </div>
+            <span class="text-3xl" id="level-status-3">🔒</span>
+        </div>
+        
+        <!-- Achievements Badge Box -->
+        <div class="bg-white/90 backdrop-blur-md rounded-2xl p-4 border-2 border-dashed border-sky-300">
+            <h3 class="text-sky-800 font-extrabold text-xs mb-3 text-center">🏆 جِدَارُ أَوْسِمَةِ الْبَطَلِ <span id="dashboard-name-badge"></span></h3>
+            <div class="grid grid-cols-4 gap-2 text-center" id="badges-container">
+                <!-- Badges render here dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN: Wudu Learning Stepper -->
+    <div id="wudu-learn-screen" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+            <button onclick="switchScreen('dashboard')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs transition">
+                ⬅ خَرِيطَةُ الْمُسْتَوَياتِ
+            </button>
+            <h2 class="text-base font-black text-sky-800">تَعَلُّمُ الْوُضُوءِ 💦</h2>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 shadow-xl border-t-4 border-sky-400 relative overflow-hidden">
+            <div class="absolute -top-4 -right-4 w-16 h-16 bg-sky-100 rounded-full opacity-40"></div>
+            
+            <div class="flex justify-between items-center mb-3">
+                <span class="bg-sky-100 text-sky-800 text-[10px] font-black px-3 py-1 rounded-full" id="wudu-step-badge">
+                    مُرَاجَعَة الْقَوَاعِد
+                </span>
+                <span class="text-slate-400 font-black text-xs" id="wudu-step-fraction">1 / 12</span>
+            </div>
+
+            <!-- Interactivity notice -->
+            <div class="text-center text-[10px] text-sky-600 font-bold mb-1 animate-pulse">
+                👆 اضْغَطْ عَلَى الصُّورَةِ لِرُؤْيَةِ حَرَكَةِ الْمَاءِ!
+            </div>
+
+            <!-- Stylized illustration mirroring the PDF's brown-haired boy in a blue shirt with yellow/orange bucket -->
+            <div id="wudu-illustration-container" class="w-full h-44 bg-sky-50 rounded-2xl mb-4 border border-sky-100 flex items-center justify-center p-2 cursor-pointer transform hover:scale-102 transition duration-200" onclick="interactWithStepGraphic('wudu')">
+                <!-- SVG dynamically injected -->
+            </div>
+
+            <h3 id="wudu-step-title" class="text-base font-extrabold text-sky-950 mb-1"></h3>
+            <p id="wudu-step-desc" class="text-slate-600 text-xs leading-relaxed font-semibold h-16 overflow-y-auto pr-1"></p>
+
+            <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-100 gap-3">
+                <button onclick="prevWuduStep()" id="wudu-prev-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black py-2.5 rounded-2xl text-xs transition">
+                    السَّابِق
+                </button>
+                <button onclick="nextWuduStep()" id="wudu-next-btn" class="flex-1 bg-sky-400 hover:bg-sky-500 text-white font-black py-2.5 rounded-2xl text-xs shadow-md shadow-sky-200 transition">
+                    التَّالِي
+                </button>
+            </div>
+        </div>
+
+        <button onclick="startWuduGame()" id="start-wudu-game-btn" class="hidden w-full bg-emerald-400 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-600 transition text-center text-xs happy-pulse">
+            🎯 بَدْءُ تَحَدِّي تَرْتِيبِ الْوُضُوءِ!
+        </button>
+    </div>
+
+    <!-- SCREEN: Wudu Reordering Game -->
+    <div id="wudu-game-screen" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+            <button onclick="switchScreen('wudu-learn')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs transition">
+                ⬅ تَعَلَّمْ أَوَّلًا
+            </button>
+            <h2 class="text-base font-black text-sky-800">تَرْتِيبُ الْوُضُوءِ 🧩</h2>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-right">
+            <p class="text-amber-800 text-[11px] font-bold">
+                💡 <span class="text-amber-950">كَيْفَ تَلْعَبْ؟</span> اِضْغَطْ عَلَى الْخُطُوَاتِ مِنَ الْأَعْلَى لِتَضَعَهَا فِي التَّرْتِيبِ الصَّحِيحِ بِالْأَسْفَل!
+            </p>
+        </div>
+
+        <div class="space-y-1">
+            <span class="text-slate-500 text-xs font-black block">الْخُطُوَاتُ غَيْرُ الْمُرَتَّبَةِ:</span>
+            <div id="wudu-shuffled-pool" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto p-1 bg-slate-50 rounded-2xl border border-slate-200">
+                <!-- Shuffled items go here -->
+            </div>
+        </div>
+
+        <div class="space-y-1">
+            <span class="text-slate-500 text-xs font-black block">تَرْتِيبُكَ الْحَالِيُّ:</span>
+            <div id="wudu-target-slots" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto p-1 bg-sky-50 rounded-2xl border border-sky-200">
+                <!-- Target spots go here -->
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="resetWuduGame()" class="bg-red-100 hover:bg-red-200 text-red-700 font-black py-3 px-4 rounded-2xl text-xs transition">
+                🔄 إِعَادَةُ
+            </button>
+            <button onclick="checkWuduGameResult()" class="flex-grow bg-emerald-400 hover:bg-emerald-500 text-white font-black py-3 px-4 rounded-2xl text-xs shadow-md border-b-4 border-emerald-600 transition">
+                ✨ التَّحَقُّقُ مِنَ التَّرْتِيبِ!
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN: Tayammum Learning Stepper -->
+    <div id="tayammum-learn-screen" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+            <button onclick="switchScreen('dashboard')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs transition">
+                ⬅ خَرِيطَةُ الْمُسْتَوَياتِ
+            </button>
+            <h2 class="text-base font-black text-amber-800">تَعَلُّمُ التَّيَمُّمِ 🪵</h2>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 shadow-xl border-t-4 border-amber-400 relative overflow-hidden">
+            <div class="absolute -top-4 -right-4 w-16 h-16 bg-amber-100 rounded-full opacity-40"></div>
+            
+            <div class="flex justify-between items-center mb-3">
+                <span class="bg-amber-100 text-amber-800 text-[10px] font-black px-3 py-1 rounded-full" id="tayammum-step-badge">
+                    مُرَاجَعَة الْقَوَاعِد
+                </span>
+                <span class="text-slate-400 font-black text-xs" id="tayammum-step-fraction">1 / 3</span>
+            </div>
+
+            <!-- Interactivity notice -->
+            <div class="text-center text-[10px] text-amber-600 font-bold mb-1 animate-pulse">
+                👆 اضْغَطْ عَلَى الصُّورَةِ لِرُؤْيَةِ ضَرْبِ التُّرَابِ!
+            </div>
+
+            <!-- Custom vector mimicking the boy striking/wiping face/wiping hands from PDF -->
+            <div id="tayammum-illustration-container" class="w-full h-44 bg-amber-50 rounded-2xl mb-4 border border-amber-100 flex items-center justify-center p-2 cursor-pointer transform hover:scale-102 transition duration-200" onclick="interactWithStepGraphic('tayammum')">
+                <!-- SVG dynamically injected -->
+            </div>
+
+            <h3 id="tayammum-step-title" class="text-base font-extrabold text-amber-950 mb-1"></h3>
+            <p id="tayammum-step-desc" class="text-slate-600 text-xs leading-relaxed font-semibold h-16 overflow-y-auto pr-1"></p>
+
+            <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-100 gap-3">
+                <button onclick="prevTayammumStep()" id="tayammum-prev-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black py-2.5 rounded-2xl text-xs transition">
+                    السَّابِق
+                </button>
+                <button onclick="nextTayammumStep()" id="tayammum-next-btn" class="flex-1 bg-amber-400 hover:bg-amber-500 text-white font-black py-2.5 rounded-2xl text-xs shadow-md shadow-amber-200 transition">
+                    التَّالِي
+                </button>
+            </div>
+        </div>
+
+        <button onclick="startTayammumGame()" id="start-tayammum-game-btn" class="hidden w-full bg-emerald-400 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-600 transition text-center text-xs happy-pulse">
+            🎯 بَدْءُ تَحَدِّي تَرْتِيبِ التَّيَمُّمِ!
+        </button>
+    </div>
+
+    <!-- SCREEN: Tayammum Reordering Game -->
+    <div id="tayammum-game-screen" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+            <button onclick="switchScreen('tayammum-learn')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs transition">
+                ⬅ تَعَلَّمْ أَوَّلًا
+            </button>
+            <h2 class="text-base font-black text-amber-800">تَرْتِيبُ التَّيَمُّمِ 🧩</h2>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-right">
+            <p class="text-amber-800 text-[11px] font-bold">
+                💡 <span class="text-amber-950">رَتِّبِ الْخُطُوَاتِ:</span> اِضْغَطْ عَلَى الْكُرُوتِ لِتَصْفِيفِهَا بِالتَّرْتِيبِ الصَّحِيحِ لِلتَّيَمُّمِ!
+            </p>
+        </div>
+
+        <div class="space-y-1">
+            <span class="text-slate-500 text-xs font-black block">الْخُطُوَاتُ غَيْرُ الْمُرَتَّبَةِ:</span>
+            <div id="tayammum-shuffled-pool" class="grid grid-cols-1 gap-2 p-1 bg-slate-50 rounded-2xl border border-slate-200">
+                <!-- Dynamically filled -->
+            </div>
+        </div>
+
+        <div class="space-y-1">
+            <span class="text-slate-500 text-xs font-black block">التَّرْتِيبُ الَّذِي اخْتَرْتَهُ:</span>
+            <div id="tayammum-target-slots" class="grid grid-cols-1 gap-2 p-1 bg-amber-50 rounded-2xl border border-amber-200">
+                <!-- Dynamically filled slots -->
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="resetTayammumGame()" class="bg-red-100 hover:bg-red-200 text-red-700 font-black py-3 px-4 rounded-2xl text-xs transition">
+                🔄 إِعَادَةُ
+            </button>
+            <button onclick="checkTayammumGameResult()" class="flex-grow bg-emerald-400 hover:bg-emerald-500 text-white font-black py-3 px-4 rounded-2xl text-xs shadow-md border-b-4 border-emerald-600 transition">
+                ✨ التَّحَقُّقُ مِنَ التَّرْتِيبِ!
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN: Salah (Prayer) Learning Stepper -->
+    <div id="salah-learn-screen" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+            <button onclick="switchScreen('dashboard')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs transition">
+                ⬅ خَرِيطَةُ الْمُسْتَوَياتِ
+            </button>
+            <h2 class="text-base font-black text-emerald-800">تَعَلُّمُ كَيْفِيَّةِ الصَّلَاةِ 🕌</h2>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 shadow-xl border-t-4 border-emerald-400 relative overflow-hidden">
+            <div class="absolute -top-4 -right-4 w-16 h-16 bg-emerald-100 rounded-full opacity-40"></div>
+            
+            <div class="flex justify-between items-center mb-3">
+                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-3 py-1 rounded-full" id="salah-step-badge">
+                    مُرَاجَعَة خُطُوَاتِ الصَّلَاةِ
+                </span>
+                <span class="text-slate-400 font-black text-xs" id="salah-step-fraction">1 / 10</span>
+            </div>
+
+            <!-- Interactivity notice -->
+            <div class="text-center text-[10px] text-emerald-600 font-bold mb-1 animate-pulse">
+                👆 اضْغَطْ عَلَى الصُّورَةِ لِرُؤْيَةِ كَيْفِيَّةِ الْأَدَاءِ!
+            </div>
+
+            <!-- Custom vectors for Salah mirroring the boy with brown hair in blue shirt doing Qiblah/Rukoo/Sajdah -->
+            <div id="salah-illustration-container" class="w-full h-44 bg-emerald-50 rounded-2xl mb-4 border border-emerald-100 flex items-center justify-center p-2 cursor-pointer transform hover:scale-102 transition duration-200" onclick="interactWithStepGraphic('salah')">
+                <!-- SVG dynamically injected -->
+            </div>
+
+            <h3 id="salah-step-title" class="text-base font-extrabold text-emerald-950 mb-1"></h3>
+            <p id="salah-step-desc" class="text-slate-600 text-xs leading-relaxed font-semibold h-16 overflow-y-auto pr-1"></p>
+
+            <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-100 gap-3">
+                <button onclick="prevSalahStep()" id="salah-prev-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black py-2.5 rounded-2xl text-xs transition">
+                    السَّابِق
+                </button>
+                <button onclick="nextSalahStep()" id="salah-next-btn" class="flex-1 bg-emerald-400 hover:bg-emerald-500 text-white font-black py-2.5 rounded-2xl text-xs shadow-md shadow-emerald-200 transition">
+                    التَّالِي
+                </button>
+            </div>
+        </div>
+
+        <button onclick="startSalahGame()" id="start-salah-game-btn" class="hidden w-full bg-emerald-400 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-600 transition text-center text-xs happy-pulse">
+            🎯 بَدْءُ تَحَدِّي تَرْتِيبِ الصَّلَاةِ!
+        </button>
+    </div>
+
+    <!-- SCREEN: Salah Reordering Game -->
+    <div id="salah-game-screen" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+            <button onclick="switchScreen('salah-learn')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs transition">
+                ⬅ تَعَلَّمْ أَوَّلًا
+            </button>
+            <h2 class="text-base font-black text-emerald-800">تَرْتِيبُ الصَّلَاةِ 🧩</h2>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-right">
+            <p class="text-emerald-800 text-[11px] font-bold">
+                💡 <span class="text-emerald-950">رَتِّبْ خُطُوَاتِ الصَّلَاةِ:</span> اِضْغَطْ عَلَى الْخُطُوَاتِ بِتَرْتِيبِهَا الصَّحِيحِ لِتَرْبَحَ الْجَائِزَةَ الْكُبْرَى!
+            </p>
+        </div>
+
+        <div class="space-y-1">
+            <span class="text-slate-500 text-xs font-black block">خُطُوَاتُ الصَّلَاةِ غَيْرُ الْمُرَتَّبَةِ:</span>
+            <div id="salah-shuffled-pool" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto p-1 bg-slate-50 rounded-2xl border border-slate-200">
+                <!-- Shuffled steps -->
+            </div>
+        </div>
+
+        <div class="space-y-1">
+            <span class="text-slate-500 text-xs font-black block">تَرْتِيبُ الصَّلَاةِ لَدَيْكَ:</span>
+            <div id="salah-target-slots" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto p-1 bg-emerald-50 rounded-2xl border border-emerald-200">
+                <!-- Target Slots -->
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="resetSalahGame()" class="bg-red-100 hover:bg-red-200 text-red-700 font-black py-3 px-4 rounded-2xl text-xs transition">
+                🔄 إِعَادَةُ
+            </button>
+            <button onclick="checkSalahGameResult()" class="flex-grow bg-emerald-400 hover:bg-emerald-500 text-white font-black py-3 px-4 rounded-2xl text-xs shadow-md border-b-4 border-emerald-600 transition">
+                ✨ التَّحَقُّقُ مِنَ الصَّلَاةِ!
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN: Comprehensive Educational Trivia Quiz -->
+    <div id="quiz-screen" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+            <button onclick="switchScreen('dashboard')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs transition">
+                ⬅ خَرِيطَةُ الْمُسْتَوَياتِ
+            </button>
+            <h2 class="text-base font-black text-indigo-800">تَحَدِّي بَطَلِ الطَّهَارَةِ وَالصَّلَاةِ 🏆</h2>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+            <div class="flex justify-between items-center text-xs font-extrabold mb-1.5 text-slate-600">
+                <span>السُّؤَالُ: <span id="quiz-current-num" class="text-indigo-600">1</span> مِنْ <span id="quiz-total-num">12</span></span>
+                <span>النُّقَاطُ: <span id="quiz-score" class="text-indigo-600">0</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="quiz-progress" class="h-full bg-indigo-500 transition-all duration-300" style="width: 8%"></div>
+            </div>
+        </div>
+
+        <!-- Interactive Question Card -->
+        <div class="bg-white rounded-3xl p-5 shadow-lg border-b-4 border-indigo-400 relative overflow-hidden">
+            <h3 id="quiz-question-text" class="text-sm font-extrabold text-slate-800 leading-relaxed mb-4 text-center">
+                <!-- Loaded dynamically -->
+            </h3>
+
+            <div id="quiz-choices-container" class="space-y-2.5">
+                <!-- Choices rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN: Grand Reward & Certificate Celebration -->
+    <div id="reward-screen" class="hidden space-y-6 text-center py-4 my-auto">
+        <div id="certificate-card" class="bg-white rounded-3xl p-6 shadow-2xl border-8 border-double border-yellow-400 relative overflow-hidden max-w-sm mx-auto">
+            <!-- Floating stars -->
+            <div class="absolute top-2 left-2 text-2xl animate-bounce">⭐</div>
+            <div class="absolute top-2 right-2 text-2xl animate-bounce" style="animation-delay: 0.4s;">⭐</div>
+            <div class="absolute bottom-2 left-2 text-2xl animate-bounce" style="animation-delay: 0.8s;">⭐</div>
+            <div class="absolute bottom-2 right-2 text-2xl animate-bounce" style="animation-delay: 1.2s;">⭐</div>
+
+            <span class="bg-yellow-100 text-yellow-800 text-[10px] font-black px-4 py-1.5 rounded-full border border-yellow-300 block w-max mx-auto mb-3">
+                🏆 وَثِيقَةُ تَفَوُّقٍ وَتَمَيُّزٍ 🏆
+            </span>
+
+            <div class="w-20 h-20 bg-amber-50 rounded-full border-2 border-yellow-400 flex items-center justify-center mx-auto shadow-md mb-3">
+                <!-- Large Medal SVG -->
+                <svg class="w-14 h-14 text-yellow-500 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-slate-500 text-[10px] font-bold">تَشْهَدُ مَدْرَسَةُ الطَّهَارَةِ وَالصَّلَاةِ لِلْأَبْطَالِ أَنَّ الْبَطَلَ:</p>
+                <h2 id="certificate-player-name" class="text-xl font-black text-sky-800 tracking-wide">الاسم الافتراضي</h2>
+                <p class="text-slate-500 text-[10px] font-bold">قَدْ أَكْمَلَ مُغَامَرَاتِ الْوُضُوءِ وَالتَّيَمُّمِ وَالصَّلَاةِ بِمَعْدَلٍ مُمَيَّزٍ:</p>
+                
+                <div class="bg-emerald-50 rounded-2xl p-3 border-2 border-dashed border-emerald-300 max-w-[180px] mx-auto">
+                    <span id="certificate-percentage" class="text-3xl font-black text-emerald-600 block">100%</span>
+                    <span id="certificate-eval" class="text-xs text-emerald-800 font-extrabold block mt-0.5">مُمْتَازٌ جِدًّا يَا بَطَل! 🎉</span>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 font-bold mt-3">🌟 مَجْمُوعُ النُّجُومِ الَّتِي جَمَعْتَهَا: <span id="reward-stars-gained" class="text-yellow-600 font-black">0</span></p>
+        </div>
+
+        <!-- Alert to screenshot and send to teacher -->
+        <div class="bg-yellow-50 rounded-2xl p-4 border border-yellow-300 max-w-xs mx-auto text-center space-y-2.5 shadow-sm">
+            <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center mx-auto camera-flash">
+                <span class="text-xl">📸</span>
+            </div>
+            <h4 class="text-xs font-black text-yellow-950">تَنْبِيهٌ هَامٌّ لِلْحُصُولِ عَلَى الْجَائِزَةِ! 🎁</h4>
+            <p class="text-[10.5px] text-yellow-900 font-semibold leading-relaxed">
+                يَا بَطَلُ، <span class="text-rose-600 font-black">صَوِّرِ الشَّاشَةَ الْآنَ (Screenshot)</span> لِتَحْفَظَ شَهَادَتَكَ، ثُمَّ أَرْسِلْهَا فَوْرًا لِمُعَلِّمِكَ لِتَحْصُلَ عَلَى جَائِزَتِكَ الْكَبِيرَةِ! 🥳
+            </p>
+        </div>
+
+        <button onclick="restartEntireGame()" class="w-full max-w-xs mx-auto bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold py-3 rounded-2xl shadow-lg border-b-4 border-emerald-600 transition block text-xs">
+            🏠 الْعَوْدَةُ لِلْخَرِيطَةِ
+        </button>
+    </div>
+
+</main>
+
+<!-- Custom Toast -->
+<div id="custom-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-bold px-6 py-3 rounded-full shadow-2xl flex items-center gap-2 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+    <span id="toast-emoji">⭐</span>
+    <span id="toast-msg">أَحْسَنْتَ يَا بَطَل!</span>
+</div>
+
+<footer class="w-full max-w-md text-center py-2 text-[10px] text-sky-600/60 font-semibold mt-4">
+    مُغَامَرَةُ الْبَطَلِ الصَّغِيرِ لِلتَّعَلُّمِ © ٢٠٢٦
+</footer>
+
+<script>
+    // --- STREAMING_CHUNK: Synthesizer Audio System ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let isMuted = false;
+
+    function playBeep(type) {
+        if (isMuted) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                osc.start();
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime); 
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                osc.start();
+                osc.frequency.setValueAtTime(130, audioCtx.currentTime + 0.15);
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                osc.start();
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+                osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'water') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                osc.start();
+                osc.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.15);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'dust') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                osc.start();
+                osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.15);
+                osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'fanfare') {
+                const notes = [392.00, 523.25, 659.25, 783.99]; // G4, C5, E5, G5
+                notes.forEach((freq, idx) => {
+                    const subOsc = audioCtx.createOscillator();
+                    const subGain = audioCtx.createGain();
+                    subOsc.connect(subGain);
+                    subGain.connect(audioCtx.destination);
+                    subOsc.type = 'sine';
+                    subOsc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.08));
+                    subGain.gain.setValueAtTime(0.05, audioCtx.currentTime + (idx * 0.08));
+                    subOsc.start(audioCtx.currentTime + (idx * 0.08));
+                    subOsc.stop(audioCtx.currentTime + 0.4 + (idx * 0.08));
+                });
+            }
+        } catch (e) {
+            console.warn("Audio Context waiting for interactive action.");
+        }
+    }
+
+    document.getElementById('mute-sound-btn').addEventListener('click', () => {
+        isMuted = !isMuted;
+        document.getElementById('sound-icon').innerText = isMuted ? '🔇' : '🔊';
+        if (!isMuted && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        playBeep('click');
+    });
+
+    // --- STREAMING_CHUNK: User & Progress State System ---
+    let playerName = localStorage.getItem('wudu_player_name') || "";
+    let userStars = parseInt(localStorage.getItem('wudu_stars') || '0');
+    let currentUnlockedLevel = parseInt(localStorage.getItem('wudu_unlocked_level') || '1'); // 1, 2, or 3
+    let unlockedBadges = JSON.parse(localStorage.getItem('wudu_badges') || '[]');
+
+    function submitOnboarding() {
+        const input = document.getElementById('user-name-input').value.trim();
+        if (!input) {
+            playBeep('fail');
+            showToast("يَا بَطَلُ، مَنْ فَضْلِكَ اكْتُبِ اسْمَكَ لِنَبْدَأَ!", "📝");
+            return;
+        }
+        playerName = input;
+        localStorage.setItem('wudu_player_name', playerName);
+        
+        document.getElementById('player-greeting-name').innerText = playerName;
+        document.getElementById('dashboard-name-badge').innerText = playerName;
+
+        document.getElementById('onboarding-view').classList.add('hidden');
+        switchScreen('dashboard');
+    }
+
+    // --- STREAMING_CHUNK: Dynamic Vector Illustrations of Boy ---
+    // Beautiful SVGs representing a brown-haired boy wearing a blue shirt with light-brown pants, sitting/standing doing exact rituals
+    const ILLUSTRATIONS = {
+        wudu: [
+            // Prerequisite: Pure clothes & Intent
+            `<svg viewBox="0 0 100 100" class="w-32 h-32 happy-pulse">
+                <circle cx="50" cy="50" r="45" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+                <!-- Boy Sitting -->
+                <rect x="42" y="70" width="16" height="15" fill="#D97706" rx="2"/> <!-- Stool -->
+                <circle cx="50" cy="38" r="14" fill="#FDBA74"/> <!-- Head -->
+                <path d="M40 32 Q50 20 60 32 Q60 25 50 25 Q40 25 40 32" fill="#78350F"/> <!-- Brown hair -->
+                <!-- Eyes -->
+                <circle cx="46" cy="37" r="1.5" fill="#1E293B"/>
+                <circle cx="54" cy="37" r="1.5" fill="#1E293B"/>
+                <!-- Smile -->
+                <path d="M47 43 Q50 46 53 43" stroke="#1E293B" stroke-width="1.5" fill="none"/>
+                <!-- Blue Shirt -->
+                <path d="M36 52 C36 52 40 50 50 50 C60 50 64 52 64 52 L62 72 H38 Z" fill="#2563EB"/>
+                <!-- Beige Pants -->
+                <rect x="40" y="72" width="8" height="10" fill="#E28743"/>
+                <rect x="52" y="72" width="8" height="10" fill="#E28743"/>
+                <rect x="35" y="82" width="30" height="4" fill="#10B981"/> <!-- Green Prayer Mat -->
+                <!-- Hands resting on knees -->
+                <circle cx="39" cy="62" r="3" fill="#FDBA74"/>
+                <circle cx="61" cy="62" r="3" fill="#FDBA74"/>
+            </svg>`,
+            // 1. Washing Hands to Wrists
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <!-- Character Sitting -->
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/> <!-- Hair -->
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/> <!-- Blue Shirt -->
+                <rect x="42" y="68" width="16" height="14" fill="#E28743"/> <!-- Beige Pants -->
+                <!-- Washing hands over orange bucket -->
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/> <!-- Bucket -->
+                <!-- Arms reaching bucket with water drops -->
+                <path d="M38 52 L45 74" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+                <path d="M62 52 L55 74" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="47" cy="76" r="3.5" fill="#FDBA74"/>
+                <circle cx="53" cy="76" r="3.5" fill="#FDBA74"/>
+                <circle cx="50" cy="71" r="2" fill="#38BDF8"/>
+                <circle cx="50" cy="78" r="1.5" fill="#38BDF8"/>
+            </svg>`,
+            // 2. Washing Mouth
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/> <!-- Head -->
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/> <!-- Hair -->
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/> <!-- Shirt -->
+                <!-- Hand carrying water to mouth -->
+                <path d="M62 52 L52 42" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="50" cy="41" r="3" fill="#FDBA74"/>
+                <circle cx="50" cy="41" r="1.5" fill="#38BDF8"/> <!-- Water -->
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/> <!-- Bucket -->
+            </svg>`,
+            // 3. Washing Nose
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Hand carrying water to nose -->
+                <path d="M62 52 L50 37" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="48" cy="36" r="3" fill="#FDBA74"/>
+                <circle cx="48" cy="36" r="1.5" fill="#38BDF8"/>
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/>
+            </svg>`,
+            // 4. Washing Face
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Both hands wiping face -->
+                <path d="M38 52 L44 38" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <path d="M62 52 L56 38" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="44" cy="36" r="3.5" fill="#FDBA74"/>
+                <circle cx="56" cy="36" r="3.5" fill="#FDBA74"/>
+                <circle cx="50" cy="36" r="1.5" fill="#38BDF8"/>
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/>
+            </svg>`,
+            // 5. Washing Right Arm to Elbow
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Right arm extended being washed by Left hand -->
+                <path d="M62 52 L80 52" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/> <!-- Right arm skin -->
+                <path d="M38 52 L52 52" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/> <!-- Left arm crossing -->
+                <circle cx="55" cy="52" r="3" fill="#FDBA74"/>
+                <circle cx="72" cy="52" r="2" fill="#38BDF8"/>
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/>
+            </svg>`,
+            // 6. Washing Left Arm to Elbow
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Left arm extended being washed by Right hand -->
+                <path d="M38 52 L20 52" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/> <!-- Left arm skin -->
+                <path d="M62 52 L48 52" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/> <!-- Right arm crossing -->
+                <circle cx="45" cy="52" r="3" fill="#FDBA74"/>
+                <circle cx="28" cy="52" r="2" fill="#38BDF8"/>
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/>
+            </svg>`,
+            // 7. Wiping Head
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Hands on top of hair -->
+                <path d="M38 52 L44 24" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <path d="M62 52 L56 24" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="44" cy="23" r="3" fill="#FDBA74"/>
+                <circle cx="56" cy="23" r="3" fill="#FDBA74"/>
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/>
+            </svg>`,
+            // 8. Wiping Ears
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Hands wiping ears -->
+                <path d="M38 52 L36 36" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <path d="M62 52 L64 36" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="36" cy="35" r="3" fill="#FDBA74"/>
+                <circle cx="64" cy="35" r="3" fill="#FDBA74"/>
+                <rect x="35" y="82" width="30" height="10" fill="#F97316" rx="2"/>
+            </svg>`,
+            // 9. Washing Right Foot
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Raising Right Foot to Wash -->
+                <path d="M54 68 L58 84 L64 84" stroke="#FDBA74" stroke-width="6" stroke-linecap="round"/> <!-- Raised Leg -->
+                <path d="M38 52 L54 80" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/> <!-- Hand washing it -->
+                <circle cx="60" cy="80" r="2" fill="#38BDF8"/>
+                <rect x="35" y="82" width="16" height="10" fill="#F97316" rx="2"/> <!-- Bucket slightly to left -->
+            </svg>`,
+            // 10. Washing Left Foot
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Raising Left Foot to Wash -->
+                <path d="M46 68 L42 84 L36 84" stroke="#FDBA74" stroke-width="6" stroke-linecap="round"/> <!-- Raised Leg -->
+                <path d="M62 52 L46 80" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/> <!-- Hand washing it -->
+                <circle cx="40" cy="80" r="2" fill="#38BDF8"/>
+                <rect x="49" y="82" width="16" height="10" fill="#F97316" rx="2"/>
+            </svg>`,
+            // 11. Dua after Wudu
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Hands raised praying -->
+                <path d="M45 52 L45 42" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M55 52 L55 42" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="45" cy="40" r="2.5" fill="#FDBA74"/>
+                <circle cx="55" cy="40" r="2.5" fill="#FDBA74"/>
+                <rect x="35" y="82" width="30" height="6" fill="#10B981" rx="2"/> <!-- Prayer rug -->
+            </svg>`
+        ],
+        tayammum: [
+            // 1. Strike the Earth with Hands
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                <!-- Boy Kneeling in Blue Shirt -->
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Striking hands downward onto dry sand -->
+                <rect x="25" y="80" width="50" height="12" fill="#B45309" rx="3"/> <!-- Earth/Soil -->
+                <path d="M42 52 L42 78" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <path d="M58 52 L58 78" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="42" cy="80" r="3.5" fill="#FDBA74"/>
+                <circle cx="58" cy="80" r="3.5" fill="#FDBA74"/>
+            </svg>`,
+            // 2. Wipe Face
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Hands wiping face -->
+                <path d="M42 52 L44 38" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <path d="M58 52 L56 38" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="44" cy="36" r="3" fill="#FDBA74"/>
+                <circle cx="56" cy="36" r="3" fill="#FDBA74"/>
+                <rect x="25" y="80" width="50" height="12" fill="#B45309" rx="3"/>
+            </svg>`,
+            // 3. Wipe Hands up to wrists
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                <circle cx="50" cy="35" r="12" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Rubbing palms/wrists together -->
+                <path d="M42 52 L48 58" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <path d="M58 52 L52 58" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="48" cy="60" r="3" fill="#FDBA74"/>
+                <circle cx="52" cy="60" r="3" fill="#FDBA74"/>
+                <rect x="25" y="80" width="50" height="12" fill="#B45309" rx="3"/>
+            </svg>`
+        ],
+        salah: [
+            // 1. Qiblah + Intent + Takbeer (Takbeerat-ul-Ihram)
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Boy Standing Straight, hands raised to shoulder levels -->
+                <circle cx="50" cy="30" r="10" fill="#FDBA74"/>
+                <path d="M42 26 Q50 16 58 26" fill="#78350F"/>
+                <path d="M40 42 H60 L58 75 H42 Z" fill="#2563EB"/> <!-- Blue Shirt standing -->
+                <rect x="42" y="75" width="7" height="18" fill="#E28743"/> <!-- Pants -->
+                <rect x="51" y="75" width="7" height="18" fill="#E28743"/>
+                <!-- Raised open palms at shoulder height -->
+                <path d="M40 42 L32 30" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M60 42 L68 30" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="32" cy="27" r="2.5" fill="#FDBA74"/>
+                <circle cx="68" cy="27" r="2.5" fill="#FDBA74"/>
+                <rect x="25" y="93" width="50" height="3" fill="#10B981" rx="1"/> <!-- Rug -->
+            </svg>`,
+            // 2. Qiyam & Reciting Fatihah + Surah
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Boy Standing, Hands folded over chest -->
+                <circle cx="50" cy="30" r="10" fill="#FDBA74"/>
+                <path d="M42 26 Q50 16 58 26" fill="#78350F"/>
+                <path d="M40 42 H60 L58 75 H42 Z" fill="#2563EB"/>
+                <rect x="42" y="75" width="7" height="18" fill="#E28743"/>
+                <rect x="51" y="75" width="7" height="18" fill="#E28743"/>
+                <!-- Folded Arms over chest -->
+                <path d="M40 45 L50 48" stroke="#1D4ED8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M60 45 L48 48" stroke="#1E40AF" stroke-width="5" stroke-linecap="round"/>
+                <rect x="25" y="93" width="50" height="3" fill="#10B981" rx="1"/>
+            </svg>`,
+            // 3. Rukoo' (Bowing down)
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Boy Bowed Down at 90 degrees -->
+                <rect x="25" y="93" width="50" height="3" fill="#10B981"/>
+                <circle cx="28" cy="45" r="9" fill="#FDBA74"/> <!-- Head shifted left & down -->
+                <path d="M22 41 Q28 32 34 41" fill="#78350F"/>
+                <path d="M36 45 Q44 40 58 45 L52 75 H42 Z" fill="#2563EB" /> <!-- Bent Back -->
+                <rect x="42" y="75" width="10" height="18" fill="#E28743"/>
+                <!-- Arms holding knees -->
+                <path d="M38 46 L44 65" stroke="#1D4ED8" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="44" cy="67" r="2.5" fill="#FDBA74"/>
+            </svg>`,
+            // 4. Rising from Rukoo'
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Boy standing straight, arms at side -->
+                <circle cx="50" cy="30" r="10" fill="#FDBA74"/>
+                <path d="M42 26 Q50 16 58 26" fill="#78350F"/>
+                <path d="M40 42 H60 L58 75 H42 Z" fill="#2563EB"/>
+                <rect x="42" y="75" width="7" height="18" fill="#E28743"/>
+                <rect x="51" y="75" width="7" height="18" fill="#E28743"/>
+                <path d="M38 42 L38 60" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M62 42 L62 60" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <rect x="25" y="93" width="50" height="3" fill="#10B981" rx="1"/>
+            </svg>`,
+            // 5. Sajdah (Prostrating)
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Prostrate position -->
+                <rect x="25" y="90" width="50" height="4" fill="#10B981"/>
+                <!-- Head touching ground -->
+                <circle cx="34" cy="81" r="8" fill="#FDBA74"/>
+                <path d="M28 77 Q34 68 40 77" fill="#78350F"/>
+                <!-- Body angled up to knees -->
+                <path d="M34 81 L56 64 L72 82 Z" fill="#2563EB"/>
+                <!-- Arms resting on ground -->
+                <path d="M38 81 L46 88" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="46" cy="89" r="2" fill="#FDBA74"/>
+            </svg>`,
+            // 6. Sitting between Sajdahs
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Sitting on knees -->
+                <circle cx="50" cy="35" r="11" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <rect x="40" y="68" width="20" height="14" fill="#E28743" rx="2"/>
+                <!-- Hands resting on thighs -->
+                <path d="M38 50 L44 65" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M62 50 L56 65" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="44" cy="67" r="2.5" fill="#FDBA74"/>
+                <circle cx="56" cy="67" r="2.5" fill="#FDBA74"/>
+                <rect x="25" y="82" width="50" height="6" fill="#10B981" rx="2"/>
+            </svg>`,
+            // 7. Second Sajdah
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Repeat sajdah vector -->
+                <rect x="25" y="90" width="50" height="4" fill="#10B981"/>
+                <circle cx="34" cy="81" r="8" fill="#FDBA74"/>
+                <path d="M28 77 Q34 68 40 77" fill="#78350F"/>
+                <path d="M34 81 L56 64 L72 82 Z" fill="#2563EB"/>
+                <path d="M38 81 L46 88" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="46" cy="89" r="2" fill="#FDBA74"/>
+            </svg>`,
+            // 8. Sitting for Tashahhud
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Sitting, raising right index finger -->
+                <circle cx="50" cy="35" r="11" fill="#FDBA74"/>
+                <path d="M41 30 Q50 18 59 30" fill="#78350F"/>
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Hand showing index finger -->
+                <path d="M38 50 L44 65" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M62 50 L56 58" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/> <!-- Right arm bent up slightly -->
+                <circle cx="44" cy="67" r="2.5" fill="#FDBA74"/>
+                <circle cx="56" cy="56" r="2.5" fill="#FDBA74"/> <!-- Pointing index finger slightly -->
+                <rect x="25" y="82" width="50" height="6" fill="#10B981" rx="2"/>
+            </svg>`,
+            // 9. Tasleem (Turning Right and Left)
+            `<svg viewBox="0 0 100 100" class="w-32 h-32">
+                <circle cx="50" cy="50" r="45" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+                <!-- Head turned to the right (profile) -->
+                <circle cx="54" cy="35" r="11" fill="#FDBA74"/>
+                <path d="M49 30 Q55 18 61 30" fill="#78350F"/>
+                <ellipse cx="58" cy="35" rx="1" ry="1.5" fill="#1E293B"/> <!-- Turned eye -->
+                <path d="M38 48 C38 48 42 46 50 46 S62 48 62 48 L60 68 H40 Z" fill="#2563EB"/>
+                <!-- Sitting on prayer rug -->
+                <rect x="25" y="82" width="50" height="6" fill="#10B981" rx="2"/>
+            </svg>`
+        ]
+    };
+
+    // --- STREAMING_CHUNK: Educational Step Data From Source PDF Documents ---
+    const WUDU_STEPS = [
+        {
+            badge: "الْأَسَاس",
+            title: "طَهَارَةُ الْبَدَنِ وَالثَّيْبِ وَالنِّيَّةُ",
+            desc: "أَنْ أَكُونَ طَاهِرَ الْبَدَنِ وَالثَّوْبِ. أَسْتَعِدُّ لِلْوُضُوءِ بِتَحْضِيرِ قَلِيلٍ مِنَ الْمَاءِ الطَّاهِرِ وَعَقْدِ النِّيَّةِ، ثُمَّ أَقُولُ: بِسْمِ اللهِ.",
+            illustrationIdx: 0
+        },
+        {
+            badge: "الْخُطْوَة ١",
+            title: "غَسْلُ الْيَدَيْنِ",
+            desc: "أَغْسِلُ يَدَيَّ إِلَى الرُّسْغَيْنِ ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 1
+        },
+        {
+            badge: "الْخُطْوَة ٢",
+            title: "غَسْلُ الْفَمِ (الْمَضْمَضَةُ)",
+            desc: "أَغْسِلُ فَمِي وَالْمَضْمَضَةُ ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 2
+        },
+        {
+            badge: "الْخُطْوَة ٣",
+            title: "غَسْلُ الْأَنْفِ (الِاسْتِنْشَاقُ)",
+            desc: "أَغْسِلُ أَنْفِي مَعَ اسْتِنْشَاقِ الْمَاءِ وَاسْتِنْشَارِهِ ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 3
+        },
+        {
+            badge: "الْخُطْوَة ٤",
+            title: "غَسْلُ الْوَجْهِ",
+            desc: "أَغْسِلُ وَجْهِي كَامِلًا ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 4
+        },
+        {
+            badge: "الْخُطْوَة ٥",
+            title: "غَسْلُ الْيَدِ الْيُمْنَى",
+            desc: "أَغْسِلُ يَدِيَ الْيُمْنَى إِلَى الْمِرْفَقِ ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 5
+        },
+        {
+            badge: "الْخُطْوَة ٦",
+            title: "غَسْلُ الْيَدِ الْيُسْرَى",
+            desc: "أَغْسِلُ يَدِيَ الْيُسْرَى إِلَى الْمِرْفَقِ ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 6
+        },
+        {
+            badge: "الْخُطْوَة ٧",
+            title: "مَسْحُ الرَّأْسِ",
+            desc: "أَمْسَحُ رَأْسِي مِنْ مُقَدِّمَتِهِ إِلَى مُؤَخِّرَتِهِ مَرَّةً وَاحِدَةً.",
+            illustrationIdx: 7
+        },
+        {
+            badge: "الْخُطْوَة ٨",
+            title: "مَسْحُ الْأُذُنَيْنِ",
+            desc: "أَمْسَحُ أُذُنَيَّ مِنَ الدَّاخِلِ وَالْخَارِجِ مَرَّةً وَاحِدَةً.",
+            illustrationIdx: 8
+        },
+        {
+            badge: "الْخُطْوَة ٩",
+            title: "غَسْلُ الرِّجْلِ الْيُمْنَى",
+            desc: "أَغْسِلُ رِجْلِيَ الْيُمْنَى إِلَى الْكَعْبَيْنِ ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 9
+        },
+        {
+            badge: "الْخُطْوَة ١٠",
+            title: "غَسْلُ الرِّجْلِ الْيُسْرَى",
+            desc: "أَغْسِلُ رِجْلِيَ الْيُسْرَى إِلَى الْكَعْبَيْنِ ثَلَاثَ مَرَّاتٍ.",
+            illustrationIdx: 10
+        },
+        {
+            badge: "الْخِتَامُ",
+            title: "دُعَاءُ مَا بَعْدَ الْوُضُوءِ",
+            desc: "يُسْتَحَبُّ أَنْ أَقُولَ: أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ.",
+            illustrationIdx: 11
+        }
+    ];
+
+    const TAYAMMUM_STEPS = [
+        {
+            badge: "الْخُطْوَة ١",
+            title: "الظَّرْبُ عَلَى التُّرَابِ",
+            desc: "أَنْوِي بِقَلْبِي التَّيَمُّمَ ثُمَّ أَضْرِبُ بِيَدَيَّ التُّرَابَ وَأَنْفُخُ بِشَيْءٍ مِنَ التُّرَابِ عَنْهُمَا.",
+            illustrationIdx: 0
+        },
+        {
+            badge: "الْخُطْوَة ٢",
+            title: "مَسْحُ الْوَجْهِ",
+            desc: "أَمْسَحُ وَجْهِي مَسْحَةً وَاحِدَةً.",
+            illustrationIdx: 1
+        },
+        {
+            badge: "الْخُطْوَة ٣",
+            title: "مَسْحُ الْكَفَّيْنِ",
+            desc: "أَمْسَحُ الْكَفَّيْنِ بِرَاحَةِ يَدِي مَسْحَةً وَاحِدَةً.",
+            illustrationIdx: 2
+        }
+    ];
+
+    const SALAH_STEPS = [
+        {
+            badge: "الْخُطْوَة ١",
+            title: "الِاتِّجَاهُ وَالنِّيَّةُ وَالتَّكْبِيرُ",
+            desc: "أَتَّجِهُ إِلَى الْقِبْلَةِ أَرْفَعُ الْيَدَيْنِ مَبْسُوطَتَيْنِ عَلَى مُسْتَوَى الْكَتِفِ وَأَنْوِي الصَّلَاةَ وأَقُولُ: اللَّهُ أَكْبَر.",
+            illustrationIdx: 0
+        },
+        {
+            badge: "الْخُطْوَة ٢",
+            title: "قِرَاءَةُ الْفَاتِحَةِ وَالسُّورَةِ",
+            desc: "أَقْرَأُ الْفَاتِحَةَ مَعَ سُورَةٍ مِنَ الْقُرْآنِ الْكَرِيمِ وَأَنَا قَائِمٌ.",
+            illustrationIdx: 1
+        },
+        {
+            badge: "الْخُطْوَة ٣",
+            title: "الرُّكُوعُ",
+            desc: "ثُمَّ أَرْكَعُ قَائِلاً: اللَّهُ أَكْبَر، وَأَقُولُ فِي الرُّكُوعِ: سُبْحَانَ رَبِّيَ الْعَظِيمِ (ثَلَاثَ مَرَّاتٍ).",
+            illustrationIdx: 2
+        },
+        {
+            badge: "الْخُطْوَة ٤",
+            title: "الرَّفْعُ مِنَ الرُّكُوعِ",
+            desc: "أَرْفَعُ مِنَ الرُّكُوعِ قَائِلاً: سَمِعَ اللَّهُ لِمَنْ حَمِدَه، رَبَّنَا وَلَكَ الْحَمْد.",
+            illustrationIdx: 3
+        },
+        {
+            badge: "الْخُطْوَة ٥",
+            title: "السُّجُودُ الْأَوَّلُ",
+            desc: "أَهْوِي لِالسُّجُودِ قَائِلاً: اللَّهُ أَكْبَر، وَأَثْنَاءَ السُّجُودِ أَقُولُ: سُبْحَانَ رَبِّيَ الْأَعْلَى (ثَلَاثَ مَرَّاتٍ).",
+            illustrationIdx: 4
+        },
+        {
+            badge: "الْخُطْوَة ٦",
+            title: "الْقُعُودُ بَيْنَ السُّجُودَتَيْنِ",
+            desc: "أَرْفَعُ مِنَ السُّجُودِ قَائِلاً: اللَّهُ أَكْبَر، وَعِنْدَ الِاسْتِوَاءِ فِي الْقُعُودِ أَقُولُ: رَبِّ اغْفِرْ لِي وَارْحَمْنِي.",
+            illustrationIdx: 5
+        },
+        {
+            badge: "الْخُطْوَة ٧",
+            title: "السُّجُودُ الثَّانِي",
+            desc: "أَسْجُدُ ثَانِيَةً قَائِلاً: اللَّهُ أَكْبَر، وَأَقُولُ: سُبْحَانَ رَبِّيَ الْأَعْلَى (ثَلَاثَ مَرَّاتٍ).",
+            illustrationIdx: 6
+        },
+        {
+            badge: "الْخُطْوَة ٨",
+            title: "الرَّكْعَةُ الثَّانِيَةُ وَالتَّشَهُّدُ",
+            desc: "بَعْدَ الْإِتْيَانِ بِالرَّكْعَةِ الثَّانِيَةِ تَمَاماً كَالْأُولَى، أَجْلِسُ لِلتَّشَهُّدِ وَأَقْرَأُ: التَّحِيَّاتُ لِلَّهِ، وَالصَّلَوَاتُ وَالطَّيِّبَاتُ... اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ...",
+            illustrationIdx: 7
+        },
+        {
+            badge: "الْخُطْوَة ٩",
+            title: "الدُّعَاءُ بَعْدَ التَّشَهُدِ",
+            desc: "ثُمَّ أَدْعُو وَأَقُولُ: اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ. اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ.",
+            illustrationIdx: 7
+        },
+        {
+            badge: "الْخُطْوَة ١٠",
+            title: "التَّسْلِيمُ",
+            desc: "بَعْدَ الِانْتِهَاءِ مِنَ التَّشَهُدِ أُسَلِّمُ جِهَةَ الْيَمِينِ قَائِلاً: السَّلَامُ عَلَيْكُمْ، ثُمَّ أُسَلِّمُ جِهَةَ الْيَسَارِ قَائِلاً: السَّلَامُ عَلَيْكُمْ.",
+            illustrationIdx: 8
+        }
+    ];
+
+    // --- STREAMING_CHUNK: Dynamic Levels Unlock and Interactive Map Rendering ---
+    function updateLevelsMap() {
+        // Level 1: Always Active
+        // Level 2: Unlocks if Level 1 is cleared
+        // Level 3: Unlocks if Level 2 is cleared
+        
+        const card2 = document.getElementById('level-card-2');
+        const badge2 = document.getElementById('level-badge-2');
+        const status2 = document.getElementById('level-status-2');
+        
+        if (currentUnlockedLevel >= 2) {
+            card2.classList.remove('locked-level');
+            badge2.innerText = "الْمُسْتَوَى الثَّانِي";
+            badge2.className = "bg-amber-200 text-amber-800 text-[10px] font-black px-2.5 py-1 rounded-full";
+            status2.innerText = "🟢";
+        }
+
+        const card3 = document.getElementById('level-card-3');
+        const badge3 = document.getElementById('level-badge-3');
+        const status3 = document.getElementById('level-status-3');
+        
+        if (currentUnlockedLevel >= 3) {
+            card3.classList.remove('locked-level');
+            badge3.innerText = "الْمُسْتَوَى الثَّالِث";
+            badge3.className = "bg-emerald-200 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full";
+            status3.innerText = "🟢";
+        }
+    }
+
+    function clickLevel(levelNum) {
+        if (levelNum > currentUnlockedLevel) {
+            playBeep('fail');
+            showToast("هَذَا الْمُسْتَوَى مُغْلَقٌ! أَكْمِلِ التَّحَدِّيَاتِ السَّابِقَةِ أَوَّلًا يَا بَطَلُ!", "🔒");
+            return;
+        }
+        
+        if (levelNum === 1) {
+            currentWuduStepIdx = 0;
+            switchScreen('wudu-learn');
+        } else if (levelNum === 2) {
+            currentTayammumStepIdx = 0;
+            switchScreen('tayammum-learn');
+        } else if (levelNum === 3) {
+            currentSalahStepIdx = 0;
+            switchScreen('salah-learn');
+        }
+    }
+
+    // --- STREAMING_CHUNK: Comprehensive Expanded Educational Quiz ---
+    const QUIZ_QUESTIONS = [
+        {
+            question: "مَاذَا نَقُولُ تَمَامًا عِنْدَ الْبَدْءِ بِالْوُضُوءِ؟",
+            choices: ["بِسْمِ اللهِ", "الْحَمْدُ للهِ", "أَسْتَغْفِرُ اللهَ"],
+            correct: 0
+        },
+        {
+            question: "كَيْفَ نَمْسَحُ الرَّأْسَ فِي الْوُضُوءِ كَمَا تَعَلَّمْنَا؟",
+            choices: [
+                "نَمْسَحُ الرَّأْسَ مِنْ مُقَدِّمَتِهِ إِلَى مُؤَخِّرَتِهِ مَرَّةً وَاحِدَةً",
+                "نَمْسَحُهُ ثَلَاثَ مَرَّاتٍ مَعَ الْأُذُنَيْنِ",
+                "لَا نَمْسَحُهُ بَلْ نَغْسِلُهُ"
+            ],
+            correct: 0
+        },
+        {
+            question: "مَا هِيَ نَوَاقِضُ التَّيَمُّمِ الَّتِي تَزِيدُ عَنْ نَوَاقِضِ الْوُضُوءِ؟",
+            choices: [
+                "أَكْلُ لَحْمِ الإِبِلِ",
+                "وُجُودُ الْمَاءِ لِمَنْ فَقَدَهُ، وَالْقُدْرَةُ عَلَى اسْتِعْمَالِهِ لِمَنْ عَجَزَ عَنْهُ",
+                "النَّوْمُ الْيَسِيرُ"
+            ],
+            correct: 1
+        },
+        {
+            question: "إِذَا وَجَدْتَ الْمَاءَ وَأَنْتَ تَصْنَعُ صَلَاتَكَ عَنْ تَيَمُّمٍ، فَمَاذَا تَفْعَلُ؟",
+            choices: [
+                "تَسْتَمِرُّ وَلَا حَاجَةَ لِلْخُرُوجِ",
+                "تَخْرُجُ مِنَ الصَّلَاةِ وَتَتَوَضَّأُ وَتُصَلِّي",
+                "تُكْمِلُ صَلَاتَكَ وَتَتَوَضَّأُ لِلصَّلَاةِ الْقَادِمَةِ"
+            ],
+            correct: 1
+        },
+        {
+            question: "إِذَا اِنْتَهَيْتَ تَمَامًا مِنَ الصَّلَاةِ ثُمَّ وَجَدْتَ الْمَاءَ بَعْدَهَا، فَهَلْ تُعِيدُ الصَّلَاةَ؟",
+            choices: [
+                "نَعَمْ، تُعِيدُهَا لِأَنَّ الْمَاءَ وُجِدَ",
+                "لَا تُعِيدُ الصَّلَاةَ مَرَّةً أُخْرَى",
+                "تُعِيدُهَا إِذَا كَانَ الْوَقْتُ طَوِيلًا"
+            ],
+            correct: 1
+        },
+        {
+            question: "مَاذَا نَقُولُ فِي الرُّكُوعِ كَمَا وَرَدَ فِي دَلِيلِ الصَّلَاةِ؟",
+            choices: [
+                "سُبْحَانَ رَبِّيَ الْعَظِيمِ (ثَلَاثَ مَرَّاتٍ)",
+                "سُبْحَانَ رَبِّيَ الْأَعْلَى (ثَلَاثَ مَرَّاتٍ)",
+                "سَمِعَ اللَّهُ لِمَنْ حَمِدَه"
+            ],
+            correct: 0
+        },
+        {
+            question: "مَاذَا نَقُولُ فِي السُّجُودِ كَمَا وَرَدَ فِي دَلِيلِ الصَّلَاةِ؟",
+            choices: [
+                "سُبْحَانَ رَبِّيَ الْأَعْلَى (ثَلَاثَ مَرَّاتٍ)",
+                "سُبْحَانَ رَبِّيَ الْعَظِيمِ (ثَلَاثَ مَرَّاتٍ)",
+                "رَبِّ اغْفِرْ لِي وَارْحَمْنِي"
+            ],
+            correct: 0
+        },
+        {
+            question: "مَاذَا نَقُولُ عِنْدَ الِاسْتِوَاءِ فِي الْقُعُودِ بَيْنَ السُّجُودَتَيْنِ؟",
+            choices: [
+                "رَبِّ اغْفِرْ لِي وَارْحَمْنِي",
+                "سَمِعَ اللَّهُ لِمَنْ حَمِدَه",
+                "اللَّهُ أَكْبَرُ"
+            ],
+            correct: 0
+        },
+        {
+            question: "كَيْفَ نُسَلِّمُ فِي نِهَايَةِ الصَّلَاةِ كَمَا تَعَلَّمْنَا؟",
+            choices: [
+                "نُسَلِّمُ جِهَةَ الْيَمِينِ أَوَّلاً قَائِلِينَ: السَّلَامُ عَلَيْكُمْ، ثُمَّ جِهَةَ الْيَسَارِ قَائِلِينَ: السَّلَامُ عَلَيْكُمْ",
+                "نُسَلِّمُ تِلْقَاءَ الْوَجْهِ فَقَطْ مَرَّةً وَاحِدَةً",
+                "نُسَلِّمُ جِهَةَ الْيَسَارِ أَوَّلاً"
+            ],
+            correct: 0
+        },
+        {
+            question: "أَكْمِلِ الْحَدِيثَ الشَّرِيفَ: 'وَجُعِلَتْ لَنَا الْأَرْضُ مَسْجِدًا وَجُعِلَتْ تُرْبَتُهَا لَنَا ...'",
+            choices: [
+                "طَهُورًا إِذَا لَمْ نَجِدِ الْمَاءَ",
+                "سَجَّادَةً خَضْرَاءَ لِلْجَمِيعِ",
+                "بَارِدَةً صَالِحَةً"
+            ],
+            correct: 0
+        },
+        {
+            question: "مَا هِيَ صِيغَةُ الدُّعَاءِ بَعْدَ الِانْتِهَاءِ مِنَ التَّشَهُدِ؟",
+            choices: [
+                "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ...",
+                "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+                "رَبِّ اغْفِرْ لِي وَارْحَمْنِي"
+            ],
+            correct: 0
+        },
+        {
+            question: "مَاذَا نَقُولُ عِنْدَ الرَّفْعِ مِنَ الرُّكُوعِ؟",
+            choices: [
+                "سَمِعَ اللَّهُ لِمَنْ حَمِدَه، رَبَّنَا وَلَكَ الْحَمْد",
+                "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+                "اللَّهُ أَكْبَرُ"
+            ],
+            correct: 0
+        }
+    ];
+
+    // --- STREAMING_CHUNK: Dynamic Screen Navigation System ---
+    function switchScreen(screenId) {
+        playBeep('click');
+
+        const screens = [
+            'onboarding-view', 'dashboard-view', 'wudu-learn-screen', 'wudu-game-screen',
+            'tayammum-learn-screen', 'tayammum-game-screen',
+            'salah-learn-screen', 'salah-game-screen',
+            'quiz-screen', 'reward-screen'
+        ];
+        screens.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+
+        const mascot = document.getElementById('mascot-card');
+        mascot.classList.remove('hidden');
+
+        if (screenId === 'dashboard') {
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            updateMascotFace('idle');
+            updateLevelsMap();
+            setMascotSpeech(`أَهْلًا بِكَ يَا بَطَلُنَا ${playerName}! اخْتَرْ مُغَامَرَتَكَ الْآنَ لِنَحْصُلَ عَلَى النُّجُومِ وَالْأَوْسِمَةِ!`);
+        } else if (screenId === 'wudu-learn') {
+            document.getElementById('wudu-learn-screen').classList.remove('hidden');
+            updateMascotFace('thinking');
+            renderWuduStep();
+            setMascotSpeech("هَيَّا يَا بَطَلُ، اضْغَطْ عَلَى الصُّورَةِ لِتَرَى حَرَكَةَ الْمَاءِ وَتَقْرَأَ الْخُطُوَاتِ.");
+        } else if (screenId === 'wudu-game') {
+            document.getElementById('wudu-game-screen').classList.remove('hidden');
+            updateMascotFace('thinking');
+            initWuduGame();
+            setMascotSpeech("تَحَدِّي تَرْتِيبِ الْوُضُوءِ! رَتِّبِ الْخُطُوَاتِ بِشَكْلٍ صَحِيحٍ لِتَكْسَبَ وِسَامًا!");
+        } else if (screenId === 'tayammum-learn') {
+            document.getElementById('tayammum-learn-screen').classList.remove('hidden');
+            updateMascotFace('thinking');
+            renderTayammumStep();
+            setMascotSpeech("تَعَلَّمِ التَّيَمُّمَ عِنْدَ غِيَابِ الْمَاءِ، اضْغَطْ عَلَى الرَّسْمَةِ لِتَرَى ضَرْبَةَ التُّرَابِ!");
+        } else if (screenId === 'tayammum-game') {
+            document.getElementById('tayammum-game-screen').classList.remove('hidden');
+            updateMascotFace('thinking');
+            initTayammumGame();
+            setMascotSpeech("رَتِّبْ خُطُوَاتِ التَّيَمُّمِ الثَّلَاثَةِ لِتَنَالَ التَّاجَ الذَّهَبِيَّ!");
+        } else if (screenId === 'salah-learn') {
+            document.getElementById('salah-learn-screen').classList.remove('hidden');
+            updateMascotFace('thinking');
+            renderSalahStep();
+            setMascotSpeech("هَيَّا نَتَعَلَّمْ رُكْنَ الصَّلَاةِ الْأَهَمَّ! اقْرَأِ الْخُطُوَاتِ وَاضْغَطْ عَلَى الصُّوَرِ لِلْمُشَاهَدَةِ.");
+        } else if (screenId === 'salah-game') {
+            document.getElementById('salah-game-screen').classList.remove('hidden');
+            updateMascotFace('thinking');
+            initSalahGame();
+            setMascotSpeech("تَحَدِّي تَرْتِيبِ الصَّلَاةِ! رَتِّبِ الْخُطُوَاتِ مِنَ الْبِدَايَةِ لِلتَّسْلِيمِ لِتَرْبَحَ الْجَائِزَةَ الْكُبْرَى!");
+        } else if (screenId === 'quiz') {
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            updateMascotFace('thinking');
+            initQuiz();
+            setMascotSpeech("الْآنَ سَنَبْدَأُ الِاخْتِبَارَ الشَّامِلَ لِلْوُضُوءِ وَالتَّيَمُّمِ وَالصَّلَاةِ! رَكِّزْ جِيدًا!");
+        } else if (screenId === 'reward') {
+            mascot.classList.add('hidden');
+            document.getElementById('reward-screen').classList.remove('hidden');
+        }
+    }
+
+    function setMascotSpeech(text) {
+        document.getElementById('mascot-speech').innerText = text;
+    }
+
+    // --- STREAMING_CHUNK: Dynamic Mascot Character Avatar ---
+    const MASCOT_AVATAR_SVG = `<svg viewBox="0 0 100 100" class="w-16 h-16">
+        <circle cx="50" cy="45" r="28" fill="#FDBA74"/>
+        <path d="M22 45 Q50 15 78 45 Q78 26 50 26 Q22 26 22 45" fill="#78350F"/>
+        <ellipse cx="40" cy="43" rx="3" ry="4" fill="#1E293B"/>
+        <ellipse cx="60" cy="43" rx="3" ry="4" fill="#1E293B"/>
+        <circle cx="34" cy="49" r="3" fill="#FB7185" opacity="0.6"/>
+        <circle cx="66" cy="49" r="3" fill="#FB7185" opacity="0.6"/>
+        <path id="mascot-mouth" d="M42 56 Q50 63 58 56" stroke="#1E293B" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M25 85 C25 68 35 63 50 63 S75 68 75 85" fill="#2563EB"/>
+    </svg>`;
+
+    function updateMascotFace(mood) {
+        const container = document.getElementById('mascot-avatar-container');
+        if (container) {
+            container.innerHTML = MASCOT_AVATAR_SVG;
+            const mouth = document.getElementById('mascot-mouth');
+            if (mouth) {
+                if (mood === 'happy') {
+                    mouth.setAttribute('d', 'M38 54 Q50 68 62 54 Z');
+                    mouth.setAttribute('fill', '#F43F5E');
+                } else if (mood === 'sad') {
+                    mouth.setAttribute('d', 'M40 59 Q50 51 60 59');
+                    mouth.setAttribute('fill', 'none');
+                } else if (mood === 'thinking') {
+                    mouth.setAttribute('d', 'M42 56 H58');
+                    mouth.setAttribute('fill', 'none');
+                } else {
+                    mouth.setAttribute('d', 'M42 56 Q50 63 58 56');
+                    mouth.setAttribute('fill', 'none');
+                }
+            }
+        }
+    }
+
+    function triggerMascotGiggle() {
+        playBeep('success');
+        updateMascotFace('happy');
+        const phrases = [
+            "أَنْتَ بَطَلٌ ذَكِيٌّ وَطَاهِرٌ!",
+            "أَنَا فَخُورٌ جِدًّا بِكَ يَا صَدِيقِي!",
+            "الصَّلَاةُ عِمَادُ الدِّينِ، هَيَّا نَتَعَلَّمُهَا مَعًا!",
+            "الطَّهَارَةُ مِفْتَاحُ الصَّلَاةِ 🔑"
+        ];
+        const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+        setMascotSpeech(`هَهَهَهَا! ${randomPhrase}`);
+        setTimeout(() => {
+            updateMascotFace('idle');
+        }, 2200);
+    }
+
+    // --- STREAMING_CHUNK: Water and Dust Splash Animation Trigger ---
+    function interactWithStepGraphic(type) {
+        if (type === 'wudu') {
+            playBeep('water');
+            showToast("💧 تَمَّ غَسْلُ الْعُضْوِ بِمَاءٍ طَاهِرٍ!", "💧");
+        } else if (type === 'tayammum') {
+            playBeep('dust');
+            showToast("🪵 ضَرْبَةٌ طَاهِرَةٌ عَلَى التُّرَابِ!", "🪵");
+        } else if (type === 'salah') {
+            playBeep('click');
+            showToast("🕌 رُكُوعٌ وَسُجُودٌ خَاشِعٌ!", "🕌");
+        }
+        const svgEl = document.querySelector('.step-graphic');
+        if (svgEl) {
+            svgEl.classList.add('happy-pulse');
+            setTimeout(() => svgEl.classList.remove('happy-pulse'), 1000);
+        }
+    }
+
+    // --- STREAMING_CHUNK: Level 1 - Wudu Step-by-Step Logic ---
+    let currentWuduStepIdx = 0;
+    
+    function renderWuduStep() {
+        const step = WUDU_STEPS[currentWuduStepIdx];
+        document.getElementById('wudu-step-badge').innerText = step.badge;
+        document.getElementById('wudu-step-fraction').innerText = `${currentWuduStepIdx + 1} / ${WUDU_STEPS.length}`;
+        document.getElementById('wudu-step-title').innerText = step.title;
+        document.getElementById('wudu-step-desc').innerText = step.desc;
+        
+        // Injects Boy Avatar Wudu SVG
+        document.getElementById('wudu-illustration-container').innerHTML = ILLUSTRATIONS.wudu[step.illustrationIdx];
+
+        document.getElementById('wudu-prev-btn').disabled = (currentWuduStepIdx === 0);
+        document.getElementById('wudu-prev-btn').style.opacity = (currentWuduStepIdx === 0) ? '0.5' : '1';
+
+        if (currentWuduStepIdx === WUDU_STEPS.length - 1) {
+            document.getElementById('wudu-next-btn').innerText = "فَهِمْتُ الْقَوَاعِد! 👍";
+            document.getElementById('start-wudu-game-btn').classList.remove('hidden');
+        } else {
+            document.getElementById('wudu-next-btn').innerText = "التَّالِي ➡️";
+            document.getElementById('start-wudu-game-btn').classList.add('hidden');
+        }
+    }
+
+    function nextWuduStep() {
+        if (currentWuduStepIdx < WUDU_STEPS.length - 1) {
+            currentWuduStepIdx++;
+            playBeep('click');
+            renderWuduStep();
+        } else {
+            unlockBadge('scholarly_start', '🌟 بَادِئُ الْعِلْمِ', 'bg-sky-400');
+            startWuduGame();
+        }
+    }
+
+    function prevWuduStep() {
+        if (currentWuduStepIdx > 0) {
+            currentWuduStepIdx--;
+            playBeep('click');
+            renderWuduStep();
+        }
+    }
+
+    function startWuduGame() {
+        switchScreen('wudu-game');
+    }
+
+    // --- STREAMING_CHUNK: Level 1 - Wudu Game Mechanics ---
+    let wuduUserSequence = [];
+    let wuduShuffledPool = [];
+
+    function initWuduGame() {
+        wuduUserSequence = [];
+        wuduShuffledPool = WUDU_STEPS.map((step, idx) => ({ ...step, originalIdx: idx }));
+        for (let i = wuduShuffledPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [wuduShuffledPool[i], wuduShuffledPool[j]] = [wuduShuffledPool[j], wuduShuffledPool[i]];
+        }
+        renderWuduGamePools();
+    }
+
+    function renderWuduGamePools() {
+        const poolContainer = document.getElementById('wudu-shuffled-pool');
+        const slotsContainer = document.getElementById('wudu-target-slots');
+
+        poolContainer.innerHTML = '';
+        slotsContainer.innerHTML = '';
+
+        wuduShuffledPool.forEach((item, displayIdx) => {
+            const btn = document.createElement('button');
+            btn.className = "bg-white border-2 border-sky-100 hover:border-sky-300 rounded-xl p-1.5 text-right text-[10px] font-bold shadow-sm transition-all duration-150 flex items-center gap-1.5";
+            btn.onclick = () => selectWuduStep(displayIdx);
+            
+            const svgIcon = ILLUSTRATIONS.wudu[item.illustrationIdx].replace('w-32 h-32', 'w-6 h-6');
+            btn.innerHTML = `
+                <div class="w-6 h-6 flex-shrink-0 bg-sky-50 rounded-lg flex items-center justify-center">${svgIcon}</div>
+                <span class="text-slate-700 leading-tight">${item.title}</span>
+            `;
+            poolContainer.appendChild(btn);
+        });
+
+        for (let i = 0; i < WUDU_STEPS.length; i++) {
+            const slot = document.createElement('div');
+            
+            if (wuduUserSequence[i] !== undefined) {
+                const originalStep = wuduUserSequence[i];
+                const svgIcon = ILLUSTRATIONS.wudu[originalStep.illustrationIdx].replace('w-32 h-32', 'w-6 h-6');
+                slot.className = "bg-sky-100 border-2 border-sky-400 rounded-xl p-1.5 text-right text-[10px] font-bold flex items-center justify-between cursor-pointer";
+                slot.onclick = () => removeWuduStep(i);
+                slot.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-5 h-5 bg-sky-500 text-white rounded-lg flex items-center justify-center text-[10px] font-black flex-shrink-0">${i + 1}</span>
+                        <div class="w-6 h-6 flex-shrink-0">${svgIcon}</div>
+                        <span class="text-sky-950 truncate">${originalStep.title}</span>
+                    </div>
+                    <span class="text-red-500 text-[10px] flex-shrink-0">❌</span>
+                `;
+            } else {
+                slot.className = "border border-dashed border-sky-200 rounded-xl p-2.5 text-center text-[9px] text-sky-400/80 font-bold bg-white/50";
+                slot.innerText = `الْخُطْوَةُ ${i + 1}`;
+            }
+            slotsContainer.appendChild(slot);
+        }
+    }
+
+    function selectWuduStep(displayIdx) {
+        if (wuduUserSequence.length >= WUDU_STEPS.length) return;
+        playBeep('click');
+        const chosen = wuduShuffledPool.splice(displayIdx, 1)[0];
+        wuduUserSequence.push(chosen);
+        renderWuduGamePools();
+    }
+
+    function removeWuduStep(index) {
+        playBeep('click');
+        const removed = wuduUserSequence.splice(index, 1)[0];
+        wuduShuffledPool.push(removed);
+        renderWuduGamePools();
+    }
+
+    function resetWuduGame() {
+        playBeep('click');
+        initWuduGame();
+    }
+
+    function checkWuduGameResult() {
+        if (wuduUserSequence.length < WUDU_STEPS.length) {
+            playBeep('fail');
+            showToast("يَا بَطَل، قُمْ بِتَرْتِيبِ كُلِّ الْخُطُوَاتِ أَوَّلًا!", "⚠️");
+            return;
+        }
+
+        let isCorrect = true;
+        for (let i = 0; i < WUDU_STEPS.length; i++) {
+            if (wuduUserSequence[i].originalIdx !== i) {
+                isCorrect = false;
+                break;
+            }
+        }
+
+        if (isCorrect) {
+            playBeep('fanfare');
+            addStars(20);
+            unlockBadge('wudu_master', '💦 بَطَلُ الْوُضُوءِ', 'bg-sky-500');
+            updateMascotFace('happy');
+            
+            // Advance level lock to level 2
+            if (currentUnlockedLevel < 2) {
+                currentUnlockedLevel = 2;
+                localStorage.setItem('wudu_unlocked_level', '2');
+            }
+            
+            setMascotSpeech(`مَا شَاءَ اللهُ يَا ${playerName}! لَقَدْ رَتَّبْتَ خُطُوَاتِ الْوُضُوءِ كَامِلَةً بِشَكْلٍ صَحِيحٍ مُطَابِقٍ لِلسُّنَّةِ! لَقَدْ فَتَحْتَ مُسْتَوَى التَّيَمُّمِ!`);
+            setTimeout(() => {
+                switchScreen('dashboard');
+                showToast("🔓 تَمَّ فَتْحُ مُسْتَوَى التَّيَمُّمِ الطَّاهِرِ!", "🪵");
+            }, 2500);
+        } else {
+            playBeep('fail');
+            updateMascotFace('sad');
+            showToast("الْمُحَاوَلَةُ خَاطِئَةٌ! أَعِدِ الْمُحَاوَلَةَ لِتَرْتِيبِهَا كَمَا تَعَلَّمْنَا.", "❌");
+        }
+    }
+
+    // --- STREAMING_CHUNK: Level 2 - Tayammum Step-by-Step Logic ---
+    let currentTayammumStepIdx = 0;
+
+    function renderTayammumStep() {
+        const step = TAYAMMUM_STEPS[currentTayammumStepIdx];
+        document.getElementById('tayammum-step-badge').innerText = step.badge;
+        document.getElementById('tayammum-step-fraction').innerText = `${currentTayammumStepIdx + 1} / ${TAYAMMUM_STEPS.length}`;
+        document.getElementById('tayammum-step-title').innerText = step.title;
+        document.getElementById('tayammum-step-desc').innerText = step.desc;
+        
+        document.getElementById('tayammum-illustration-container').innerHTML = ILLUSTRATIONS.tayammum[step.illustrationIdx];
+
+        document.getElementById('tayammum-prev-btn').disabled = (currentTayammumStepIdx === 0);
+        document.getElementById('tayammum-prev-btn').style.opacity = (currentTayammumStepIdx === 0) ? '0.5' : '1';
+
+        if (currentTayammumStepIdx === TAYAMMUM_STEPS.length - 1) {
+            document.getElementById('tayammum-next-btn').innerText = "فَهِمْتُ الْقَوَاعِد! 👍";
+            document.getElementById('start-tayammum-game-btn').classList.remove('hidden');
+        } else {
+            document.getElementById('tayammum-next-btn').innerText = "التَّالِي ➡️";
+            document.getElementById('start-tayammum-game-btn').classList.add('hidden');
+        }
+    }
+
+    function nextTayammumStep() {
+        if (currentTayammumStepIdx < TAYAMMUM_STEPS.length - 1) {
+            currentTayammumStepIdx++;
+            playBeep('click');
+            renderTayammumStep();
+        } else {
+            startTayammumGame();
+        }
+    }
+
+    function prevTayammumStep() {
+        if (currentTayammumStepIdx > 0) {
+            currentTayammumStepIdx--;
+            playBeep('click');
+            renderTayammumStep();
+        }
+    }
+
+    function startTayammumGame() {
+        switchScreen('tayammum-game');
+    }
+
+    // --- STREAMING_CHUNK: Level 2 - Tayammum Game Mechanics ---
+    let tayammumUserSequence = [];
+    let tayammumShuffledPool = [];
+
+    function initTayammumGame() {
+        tayammumUserSequence = [];
+        tayammumShuffledPool = TAYAMMUM_STEPS.map((step, idx) => ({ ...step, originalIdx: idx }));
+        for (let i = tayammumShuffledPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [tayammumShuffledPool[i], tayammumShuffledPool[j]] = [tayammumShuffledPool[j], tayammumShuffledPool[i]];
+        }
+        renderTayammumGamePools();
+    }
+
+    function renderTayammumGamePools() {
+        const poolContainer = document.getElementById('tayammum-shuffled-pool');
+        const slotsContainer = document.getElementById('tayammum-target-slots');
+
+        poolContainer.innerHTML = '';
+        slotsContainer.innerHTML = '';
+
+        tayammumShuffledPool.forEach((item, displayIdx) => {
+            const btn = document.createElement('button');
+            btn.className = "bg-white border-2 border-amber-100 hover:border-amber-300 rounded-2xl p-2.5 text-right text-xs font-bold shadow-sm transition-all duration-150 flex items-center gap-3";
+            btn.onclick = () => selectTayammumStep(displayIdx);
+            
+            const svgIcon = ILLUSTRATIONS.tayammum[item.illustrationIdx].replace('w-32 h-32', 'w-8 h-8');
+            btn.innerHTML = `
+                <div class="w-8 h-8 flex-shrink-0 bg-amber-50 rounded-xl flex items-center justify-center">${svgIcon}</div>
+                <span class="text-slate-700 leading-relaxed">${item.title}</span>
+            `;
+            poolContainer.appendChild(btn);
+        });
+
+        for (let i = 0; i < TAYAMMUM_STEPS.length; i++) {
+            const slot = document.createElement('div');
+            
+            if (tayammumUserSequence[i] !== undefined) {
+                const originalStep = tayammumUserSequence[i];
+                const svgIcon = ILLUSTRATIONS.tayammum[originalStep.illustrationIdx].replace('w-32 h-32', 'w-8 h-8');
+                slot.className = "bg-amber-100 border-2 border-amber-400 rounded-2xl p-2.5 text-right text-xs font-bold flex items-center justify-between cursor-pointer";
+                slot.onclick = () => removeTayammumStep(i);
+                slot.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 bg-amber-500 text-white rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0">${i + 1}</span>
+                        <div class="w-8 h-8 flex-shrink-0">${svgIcon}</div>
+                        <span class="text-amber-950">${originalStep.title}</span>
+                    </div>
+                    <span class="text-red-500 text-xs">❌</span>
+                `;
+            } else {
+                slot.className = "border-2 border-dashed border-amber-200 rounded-2xl p-3 text-center text-xs text-amber-500/80 font-bold bg-white/50";
+                slot.innerText = `الْخُطْوَةُ ${i + 1}`;
+            }
+            slotsContainer.appendChild(slot);
+        }
+    }
+
+    function selectTayammumStep(displayIdx) {
+        if (tayammumUserSequence.length >= TAYAMMUM_STEPS.length) return;
+        playBeep('click');
+        const chosen = tayammumShuffledPool.splice(displayIdx, 1)[0];
+        tayammumUserSequence.push(chosen);
+        renderTayammumGamePools();
+    }
+
+    function removeTayammumStep(index) {
+        playBeep('click');
+        const removed = tayammumUserSequence.splice(index, 1)[0];
+        tayammumShuffledPool.push(removed);
+        renderTayammumGamePools();
+    }
+
+    function resetTayammumGame() {
+        playBeep('click');
+        initTayammumGame();
+    }
+
+    function checkTayammumGameResult() {
+        if (tayammumUserSequence.length < TAYAMMUM_STEPS.length) {
+            playBeep('fail');
+            showToast("يَا بَطَل، قُمْ بِتَرْتِيبِ جَمِيعِ الْخُطُوَاتِ أَوَّلًا!", "⚠️");
+            return;
+        }
+
+        let isCorrect = true;
+        for (let i = 0; i < TAYAMMUM_STEPS.length; i++) {
+            if (tayammumUserSequence[i].originalIdx !== i) {
+                isCorrect = false;
+                break;
+            }
+        }
+
+        if (isCorrect) {
+            playBeep('fanfare');
+            addStars(20);
+            unlockBadge('tayammum_star', '🪵 نَجْمُ التَّيَمُّمِ', 'bg-amber-500');
+            updateMascotFace('happy');
+            
+            // Advance level lock to level 3
+            if (currentUnlockedLevel < 3) {
+                currentUnlockedLevel = 3;
+                localStorage.setItem('wudu_unlocked_level', '3');
+            }
+            
+            setMascotSpeech(`مُمْتَازٌ يَا بَطَلَنَا ${playerName}! خُطُوَاتُ التَّيَمُّمِ رَتَّبْتَهَا كَمَا فِي الْكِتَابِ! هَيَّا لِلْمُسْتَوَى الثَّالِثِ وَالْأَهَمِّ: مُسْتَوَى الصَّلَاةِ!`);
+            setTimeout(() => {
+                switchScreen('dashboard');
+                showToast("🔓 تَمَّ فَتْحُ مُسْتَوَى الصَّلَاةِ الْخَاشِعَةِ! 🕌", "🕌");
+            }, 2500);
+        } else {
+            playBeep('fail');
+            updateMascotFace('sad');
+            showToast("التَّرْتِيبُ خَاطِئٌ! حَاوِلْ مَرَّةً أُخْرَى بِحِرْصٍ.", "❌");
+        }
+    }
+
+    // --- STREAMING_CHUNK: Level 3 - Salah Step-by-Step Logic ---
+    let currentSalahStepIdx = 0;
+
+    function renderSalahStep() {
+        const step = SALAH_STEPS[currentSalahStepIdx];
+        document.getElementById('salah-step-badge').innerText = step.badge;
+        document.getElementById('salah-step-fraction').innerText = `${currentSalahStepIdx + 1} / ${SALAH_STEPS.length}`;
+        document.getElementById('salah-step-title').innerText = step.title;
+        document.getElementById('salah-step-desc').innerText = step.desc;
+        
+        document.getElementById('salah-illustration-container').innerHTML = ILLUSTRATIONS.salah[step.illustrationIdx];
+
+        document.getElementById('salah-prev-btn').disabled = (currentSalahStepIdx === 0);
+        document.getElementById('salah-prev-btn').style.opacity = (currentSalahStepIdx === 0) ? '0.5' : '1';
+
+        if (currentSalahStepIdx === SALAH_STEPS.length - 1) {
+            document.getElementById('salah-next-btn').innerText = "فَهِمْتُ الْقَوَاعِد! 👍";
+            document.getElementById('start-salah-game-btn').classList.remove('hidden');
+        } else {
+            document.getElementById('salah-next-btn').innerText = "التَّالِي ➡️";
+            document.getElementById('start-salah-game-btn').classList.add('hidden');
+        }
+    }
+
+    function nextSalahStep() {
+        if (currentSalahStepIdx < SALAH_STEPS.length - 1) {
+            currentSalahStepIdx++;
+            playBeep('click');
+            renderSalahStep();
+        } else {
+            startSalahGame();
+        }
+    }
+
+    function prevSalahStep() {
+        if (currentSalahStepIdx > 0) {
+            currentSalahStepIdx--;
+            playBeep('click');
+            renderSalahStep();
+        }
+    }
+
+    function startSalahGame() {
+        switchScreen('salah-game');
+    }
+
+    // --- STREAMING_CHUNK: Level 3 - Salah Game Mechanics ---
+    let salahUserSequence = [];
+    let salahShuffledPool = [];
+
+    function initSalahGame() {
+        salahUserSequence = [];
+        salahShuffledPool = SALAH_STEPS.map((step, idx) => ({ ...step, originalIdx: idx }));
+        for (let i = salahShuffledPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [salahShuffledPool[i], salahShuffledPool[j]] = [salahShuffledPool[j], salahShuffledPool[i]];
+        }
+        renderSalahGamePools();
+    }
+
+    function renderSalahGamePools() {
+        const poolContainer = document.getElementById('salah-shuffled-pool');
+        const slotsContainer = document.getElementById('salah-target-slots');
+
+        poolContainer.innerHTML = '';
+        slotsContainer.innerHTML = '';
+
+        salahShuffledPool.forEach((item, displayIdx) => {
+            const btn = document.createElement('button');
+            btn.className = "bg-white border-2 border-emerald-100 hover:border-emerald-300 rounded-xl p-1.5 text-right text-[10px] font-bold shadow-sm transition-all duration-150 flex items-center gap-1.5";
+            btn.onclick = () => selectSalahStep(displayIdx);
+            
+            const svgIcon = ILLUSTRATIONS.salah[item.illustrationIdx].replace('w-32 h-32', 'w-6 h-6');
+            btn.innerHTML = `
+                <div class="w-6 h-6 flex-shrink-0 bg-emerald-50 rounded-lg flex items-center justify-center">${svgIcon}</div>
+                <span class="text-slate-700 leading-tight">${item.title}</span>
+            `;
+            poolContainer.appendChild(btn);
+        });
+
+        for (let i = 0; i < SALAH_STEPS.length; i++) {
+            const slot = document.createElement('div');
+            
+            if (salahUserSequence[i] !== undefined) {
+                const originalStep = salahUserSequence[i];
+                const svgIcon = ILLUSTRATIONS.salah[originalStep.illustrationIdx].replace('w-32 h-32', 'w-6 h-6');
+                slot.className = "bg-emerald-100 border-2 border-emerald-400 rounded-xl p-1.5 text-right text-[10px] font-bold flex items-center justify-between cursor-pointer";
+                slot.onclick = () => removeSalahStep(i);
+                slot.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-5 h-5 bg-emerald-500 text-white rounded-lg flex items-center justify-center text-[10px] font-black flex-shrink-0">${i + 1}</span>
+                        <div class="w-6 h-6 flex-shrink-0">${svgIcon}</div>
+                        <span class="text-emerald-950 truncate">${originalStep.title}</span>
+                    </div>
+                    <span class="text-red-500 text-[10px] flex-shrink-0">❌</span>
+                `;
+            } else {
+                slot.className = "border border-dashed border-emerald-200 rounded-xl p-2.5 text-center text-[9px] text-emerald-400/80 font-bold bg-white/50";
+                slot.innerText = `الْخُطْوَةُ ${i + 1}`;
+            }
+            slotsContainer.appendChild(slot);
+        }
+    }
+
+    function selectSalahStep(displayIdx) {
+        if (salahUserSequence.length >= SALAH_STEPS.length) return;
+        playBeep('click');
+        const chosen = salahShuffledPool.splice(displayIdx, 1)[0];
+        salahUserSequence.push(chosen);
+        renderSalahGamePools();
+    }
+
+    function removeSalahStep(index) {
+        playBeep('click');
+        const removed = salahUserSequence.splice(index, 1)[0];
+        salahShuffledPool.push(removed);
+        renderSalahGamePools();
+    }
+
+    function resetSalahGame() {
+        playBeep('click');
+        initSalahGame();
+    }
+
+    function checkSalahGameResult() {
+        if (salahUserSequence.length < SALAH_STEPS.length) {
+            playBeep('fail');
+            showToast("يَا بَطَل، قُمْ بِتَرْتِيبِ كُلِّ خُطُوَاتِ الصَّلَاةِ أَوَّلًا!", "⚠️");
+            return;
+        }
+
+        let isCorrect = true;
+        for (let i = 0; i < SALAH_STEPS.length; i++) {
+            if (salahUserSequence[i].originalIdx !== i) {
+                isCorrect = false;
+                break;
+            }
+        }
+
+        if (isCorrect) {
+            playBeep('fanfare');
+            addStars(30);
+            unlockBadge('salah_champion', '🕌 بَطَلُ الصَّلَاةِ', 'bg-emerald-500');
+            updateMascotFace('happy');
+            setMascotSpeech(`أَنْتَ بَطَلٌ حَقِيقِيٌّ! لَقَدْ رَتَّبْتَ خُطُوَاتِ الصَّلَاةِ كَامِلَةً تَمَاماً! هَيَّا لِلِاخْتِبَارِ النِّهَائِيِّ لِتَرْبَحَ الْجَائِزَةَ!`);
+            setTimeout(() => {
+                switchScreen('quiz');
+            }, 2500);
+        } else {
+            playBeep('fail');
+            updateMascotFace('sad');
+            showToast("التَّرْتِيبُ خَاطِئٌ! انْتَبِهْ وَرَتِّبِ الصَّلَاةَ كَمَا تَعَلَّمْتَ.", "❌");
+        }
+    }
+
+    // --- STREAMING_CHUNK: Quiz State and Engine ---
+    let currentQuizIdx = 0;
+    let quizScorePoints = 0;
+
+    function initQuiz() {
+        currentQuizIdx = 0;
+        quizScorePoints = 0;
+        document.getElementById('quiz-score').innerText = '0';
+        document.getElementById('quiz-total-num').innerText = QUIZ_QUESTIONS.length;
+        loadQuizQuestion();
+    }
+
+    function loadQuizQuestion() {
+        if (currentQuizIdx >= QUIZ_QUESTIONS.length) {
+            playBeep('fanfare');
+            addStars(30);
+            unlockBadge('grand_scholar', '🎓 الْعَالِمُ الْكَبِيرُ', 'bg-purple-600');
+            
+            const percentage = Math.round((quizScorePoints / (QUIZ_QUESTIONS.length * 10)) * 100);
+            updateMascotFace('happy');
+            setMascotSpeech(`تَهَانِينَا الْحَارَّةِ يَا بَطَلَنَا ${playerName}! لَقَدْ حَصَلْتَ عَلَى تَقْدِيرِ ${percentage}%! صَوِّرِ الشَّاشَةَ وَأَرْسِلِ الشَّهَادَةَ لِمُعَلِّمِكَ!`);
+            
+            setTimeout(() => {
+                showCertificateReport(percentage);
+            }, 2000);
+            return;
+        }
+
+        const qData = QUIZ_QUESTIONS[currentQuizIdx];
+        document.getElementById('quiz-current-num').innerText = currentQuizIdx + 1;
+        document.getElementById('quiz-question-text').innerText = qData.question;
+        
+        const pct = ((currentQuizIdx + 1) / QUIZ_QUESTIONS.length) * 100;
+        document.getElementById('quiz-progress').style.width = `${pct}%`;
+
+        const choicesContainer = document.getElementById('quiz-choices-container');
+        choicesContainer.innerHTML = '';
+
+        qData.choices.forEach((choice, index) => {
+            const btn = document.createElement('button');
+            btn.className = "w-full text-right bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-indigo-300 rounded-2xl p-3 text-xs font-bold text-slate-700 transition duration-150 flex items-center justify-between";
+            btn.onclick = () => selectQuizChoice(index, btn);
+            btn.innerHTML = `
+                <span>${choice}</span>
+                <span class="w-5 h-5 border border-slate-300 rounded-full flex items-center justify-center text-[10px] text-transparent">✔️</span>
+            `;
+            choicesContainer.appendChild(btn);
+        });
+    }
+
+    function selectQuizChoice(choiceIdx, buttonElement) {
+        const qData = QUIZ_QUESTIONS[currentQuizIdx];
+        const children = document.getElementById('quiz-choices-container').children;
+
+        for (let btn of children) {
+            btn.disabled = true;
+        }
+
+        if (choiceIdx === qData.correct) {
+            playBeep('success');
+            updateMascotFace('happy');
+            buttonElement.classList.remove('bg-slate-50', 'border-slate-200');
+            buttonElement.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+            buttonElement.querySelector('span:last-child').className = "w-5 h-5 bg-emerald-500 text-white rounded-full flex items-center justify-center text-[10px]";
+            
+            quizScorePoints += 10;
+            document.getElementById('quiz-score').innerText = quizScorePoints;
+            showToast("إِجَابَةٌ صَحِيحَةٌ عَبْقَرِيَّةٌ! 🌟", "✔️");
+        } else {
+            playBeep('fail');
+            updateMascotFace('sad');
+            buttonElement.classList.remove('bg-slate-50', 'border-slate-200');
+            buttonElement.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+            buttonElement.querySelector('span:last-child').className = "w-5 h-5 bg-rose-500 text-white rounded-full flex items-center justify-center text-[10px]";
+            buttonElement.querySelector('span:last-child').innerText = "❌";
+
+            // Highlight correct choice
+            const correctBtn = children[qData.correct];
+            correctBtn.classList.remove('bg-slate-50', 'border-slate-200');
+            correctBtn.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+
+            showToast("لَا بَأْسَ، سَنَتَعَلَّمُ مِنَ الْخَطَأِ!", "💡");
+        }
+
+        setTimeout(() => {
+            currentQuizIdx++;
+            loadQuizQuestion();
+        }, 1800);
+    }
+
+    // --- STREAMING_CHUNK: Achievement Badges Configuration ---
+    const APP_BADGES = {
+        scholarly_start: { name: "🌟 بَادِئُ الْعِلْمِ", color: "bg-sky-400", desc: "قَرَأْتَ خُطُوَاتِ الْوُضُوءِ كَامِلَةً" },
+        wudu_master: { name: "💦 بَطَلُ الْوُضُوءِ", color: "bg-sky-500", desc: "أَنْهَيْتَ تَرْتِيبَ الْوُضُوءِ" },
+        tayammum_star: { name: "🪵 نَجْمُ التَّيَمُّمِ", color: "bg-amber-500", desc: "أَنْهَيْتَ تَرْتِيبَ التَّيَمُّمِ" },
+        salah_champion: { name: "🕌 بَطَلُ الصَّلَاةِ", color: "bg-emerald-500", desc: "أَنْهَيْتَ تَرْتِيبَ الصَّلَاةِ" },
+        grand_scholar: { name: "🎓 الْعَالِمُ الْكَبِيرُ", color: "bg-purple-600", desc: "أَنْهَيْتَ الِاخْتِبَارَ الشَّامِلَ" }
+    };
+
+    function unlockBadge(id, name, color) {
+        if (!unlockedBadges.includes(id)) {
+            unlockedBadges.push(id);
+            localStorage.setItem('wudu_badges', JSON.stringify(unlockedBadges));
+            renderBadges();
+            return true;
+        }
+        return false;
+    }
+
+    function renderBadges() {
+        const container = document.getElementById('badges-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        Object.keys(APP_BADGES).forEach(key => {
+            const info = APP_BADGES[key];
+            const isUnlocked = unlockedBadges.includes(key);
+
+            const div = document.createElement('div');
+            div.className = `flex flex-col items-center justify-center p-2 rounded-xl transition ${isUnlocked ? 'opacity-100 scale-100' : 'opacity-40 scale-95'}`;
+            
+            div.innerHTML = `
+                <div class="w-11 h-11 rounded-full ${isUnlocked ? info.color : 'bg-slate-200'} text-white flex items-center justify-center shadow-md text-lg relative">
+                    ${isUnlocked ? '🏆' : '🔒'}
+                </div>
+                <span class="text-[9px] font-bold text-slate-700 mt-1">${info.name}</span>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function addStars(amount) {
+        userStars += amount;
+        document.getElementById('stars-score').innerText = userStars;
+        localStorage.setItem('wudu_stars', userStars);
+    }
+
+    function showToast(msg, emoji = '⭐') {
+        const toast = document.getElementById('custom-toast');
+        document.getElementById('toast-emoji').innerText = emoji;
+        document.getElementById('toast-msg').innerText = msg;
+        toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+            toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        }, 2200);
+    }
+
+    // --- STREAMING_CHUNK: Celebration Certificate Logic ---
+    function showCertificateReport(gradePercentage) {
+        document.getElementById('certificate-player-name').innerText = playerName;
+        document.getElementById('certificate-percentage').innerText = `${gradePercentage}%`;
+        document.getElementById('reward-stars-gained').innerText = userStars;
+
+        let evaluation = "مُمْتَازٌ جِدًّا يَا بَطَل! 🎉";
+        if (gradePercentage < 90 && gradePercentage >= 70) {
+            evaluation = "رَائِعٌ جِدًّا وَمُجْتَهِدٌ! 👍";
+        } else if (gradePercentage < 70) {
+            evaluation = "بَطَلٌ مُحَاوِلٌ، حَسَنٌ جِدًّا! 💪";
+        }
+        document.getElementById('certificate-eval').innerText = evaluation;
+
+        switchScreen('reward');
+    }
+
+    function restartEntireGame() {
+        playBeep('click');
+        switchScreen('dashboard');
+    }
+
+    // --- STREAMING_CHUNK: Native PWA Configuration ---
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const installBtn = document.getElementById('pwa-install-btn');
+        if (installBtn) {
+            installBtn.classList.remove('hidden');
+        }
+    });
+
+    document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            console.log('App installation accepted.');
+        }
+        deferredPrompt = null;
+        document.getElementById('pwa-install-btn').classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            const swCode = `
+                self.addEventListener('install', (e) => { e.waitUntil(self.skipWaiting()); });
+                self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+                self.addEventListener('fetch', (e) => {});
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swUrl).catch(err => console.log('SW Registration safely bypassed.'));
+        });
+    }
+
+    // --- STREAMING_CHUNK: Startup Initiation ---
+    window.onload = function() {
+        document.getElementById('stars-score').innerText = userStars;
+        renderBadges();
+        
+        if (playerName) {
+            document.getElementById('player-greeting-name').innerText = playerName;
+            document.getElementById('dashboard-name-badge').innerText = playerName;
+            document.getElementById('mascot-avatar-name').innerText = "بَاسِل";
+            document.getElementById('onboarding-view').classList.add('hidden');
+            switchScreen('dashboard');
+        } else {
+            document.getElementById('onboarding-view').classList.remove('hidden');
+        }
+    }
+</script>
+</body>
+</html>
